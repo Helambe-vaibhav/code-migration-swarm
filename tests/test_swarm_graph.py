@@ -54,3 +54,11 @@ def calculate(value):
     assert len(final_state["completed_files"]) >= 1
     assert final_state["pr_summary"] is not None
     assert "Automated Refactoring" in final_state["pr_summary"]
+
+
+def test_is_pure_reexport_init_guard():
+    reexport = '__all__ = ("a", "b")\n__version__ = "1.0.0"\nfrom ._core import a, b\n'
+    with_logic = 'from ._core import a\ndef helper(): return a()\n'
+    assert SwarmGraphBuilder._is_pure_reexport_init("pkg/__init__.py", reexport) is True
+    assert SwarmGraphBuilder._is_pure_reexport_init("pkg/__init__.py", with_logic) is False
+    assert SwarmGraphBuilder._is_pure_reexport_init("pkg/core.py", reexport) is False

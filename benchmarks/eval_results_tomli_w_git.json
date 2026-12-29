@@ -1,0 +1,18 @@
+{
+  "repo": "https://github.com/hukkin/tomli-w",
+  "original_branch": "master",
+  "original_sha": "1210bb6",
+  "new_branch": "migration/tomli-w-modern-py312",
+  "new_commit_sha": "1e8d88b",
+  "tag": null,
+  "files_written": [
+    "src/tomli_w/_writer.py",
+    "src/tomli_w/__init__.py",
+    "MIGRATION_SUMMARY.md"
+  ],
+  "diff_stat": "MIGRATION_SUMMARY.md   | 48 +++++++++++++++++++++++++++++++++++++++++++\n src/tomli_w/_writer.py | 56 +++++++++++++++++++++++++++++++-------------------\n 2 files changed, 83 insertions(+), 21 deletions(-)",
+  "swarm_status": "COMPLETED",
+  "elapsed_s": 33.69,
+  "official_tests_exit": 0,
+  "official_tests_summary": "269 passed, 2 xfailed in 0.34s"
+}

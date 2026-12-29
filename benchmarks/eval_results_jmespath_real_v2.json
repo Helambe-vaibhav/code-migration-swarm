@@ -1,0 +1,148 @@
+{
+  "repo": "https://github.com/jmespath/jmespath.py",
+  "dep_graph": {
+    "jmespath/__init__.py": [
+      "jmespath/parser.py",
+      "jmespath/visitor.py"
+    ],
+    "jmespath/ast.py": [],
+    "jmespath/compat.py": [],
+    "jmespath/exceptions.py": [
+      "jmespath/compat.py"
+    ],
+    "jmespath/functions.py": [
+      "jmespath/__init__.py",
+      "jmespath/compat.py",
+      "jmespath/exceptions.py"
+    ],
+    "jmespath/lexer.py": [
+      "jmespath/exceptions.py"
+    ],
+    "jmespath/parser.py": [
+      "jmespath/__init__.py",
+      "jmespath/ast.py",
+      "jmespath/compat.py",
+      "jmespath/exceptions.py",
+      "jmespath/lexer.py",
+      "jmespath/visitor.py"
+    ],
+    "jmespath/visitor.py": [
+      "jmespath/__init__.py",
+      "jmespath/compat.py",
+      "jmespath/functions.py"
+    ]
+  },
+  "topo_order": [
+    "jmespath/ast.py",
+    "jmespath/compat.py",
+    "jmespath/exceptions.py",
+    "jmespath/lexer.py",
+    "jmespath/__init__.py",
+    "jmespath/functions.py",
+    "jmespath/visitor.py",
+    "jmespath/parser.py"
+  ],
+  "swarm_status": "PARTIAL_FAILURE",
+  "files_migrated": 7,
+  "total_files": 8,
+  "migrated_file_names": [
+    "jmespath/ast.py",
+    "jmespath/compat.py",
+    "jmespath/exceptions.py",
+    "jmespath/lexer.py",
+    "jmespath/__init__.py",
+    "jmespath/functions.py",
+    "jmespath/visitor.py"
+  ],
+  "elapsed_s": 692.55,
+  "official_tests_exit_code": 1,
+  "test_tail": "e-packages/pytest_asyncio/plugin.py:300: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the \"fixture\" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\"\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+  "failure_diagnostics": {
+    "failed_module": "jmespath/parser.py",
+    "sandbox_results": {
+      "success": false,
+      "exit_code": 1,
+      "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.11, pytest-9.2.0, pluggy-1.7.0 -- /home/user/vaibhav/AutoResume_Filling/ResumeProjects/code-migration-swarm/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /tmp/swarm_sandbox_1jgt7qwb\nplugins: asyncio-1.4.1, langsmith-0.14.14, anyio-4.15.1\nasyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 52 items\n\ntest_parser.py::TestSchemasAndTypes::test_parse_request_valid PASSED     [  1%]\ntest_parser.py::TestSchemasAndTypes::test_parse_request_is_frozen PASSED [  3%]\ntest_parser.py::TestSchemasAndTypes::test_parse_request_empty_raises PASSED [  5%]\ntest_parser.py::TestSchemasAndTypes::test_parse_request_exceeds_max_length_raises PASSED [  7%]\ntest_parser.py::TestSchemasAndTypes::test_parse_request_boundary_lengths PASSED [  9%]\ntest_parser.py::TestSchemasAndTypes::test_search_request_and_response PASSED [ 11%]\ntest_parser.py::TestSchemasAndTypes::test_typed_dicts_structure PASSED   [ 13%]\ntest_parser.py::TestParserHappyPaths::test_unquoted_and_quoted_identifiers PASSED [ 15%]\ntest_parser.py::TestParserHappyPaths::test_literal_expressions PASSED    [ 17%]\ntest_parser.py::TestParserHappyPaths::test_current_node PASSED           [ 19%]\ntest_parser.py::TestParserHappyPaths::test_subexpression_flattening PASSED [ 21%]\ntest_parser.py::TestParserHappyPaths::test_wildcard_value_projection PASSED [ 23%]\ntest_parser.py::TestParserHappyPaths::test_list_projection PASSED        [ 25%]\ntest_parser.py::TestParserHappyPaths::test_indexing_and_chained_indexing PASSED [ 26%]\ntest_parser.py::TestParserHappyPaths::test_slice_expressions[a[:]-expected_children0] PASSED [ 28%]\ntest_parser.py::TestParserHappyPaths::test_slice_expressions[a[1:5]-expected_children1] PASSED [ 30%]\ntest_parser.py::TestParserHappyPaths::test_slice_expressions[a[::2]-expected_children2] PASSED [ 32%]\ntest_parser.py::TestParserHappyPaths::test_slice_expressions[a[1:5:2]-expected_children3] PASSED [ 34%]\ntest_parser.py::TestParserHappyPaths::test_slice_expressions[[:3]-expected_children4] PASSED [ 36%]\ntest_parser.py::TestParserHappyPaths::test_flatten_expressions PASSED    [ 38%]\ntest_parser.py::TestParserHappyPaths::test_filter_expressions PASSED     [ 40%]\ntest_parser.py::TestParserHappyPaths::test_comparators[==-eq] PASSED     [ 42%]\ntest_parser.py::TestParserHappyPaths::test_comparators[!=-ne] PASSED     [ 44%]\ntest_parser.py::TestParserHappyPaths::test_comparators[>-gt] PASSED      [ 46%]\ntest_parser.py::TestParserHappyPaths::test_comparators[>=-gte] PASSED    [ 48%]\ntest_parser.py::TestParserHappyPaths::test_comparators[<-lt] PASSED      [ 50%]\ntest_parser.py::TestParserHappyPaths::test_comparators[<=-lte] PASSED    [ 51%]\ntest_parser.py::TestParserHappyPaths::test_logical_and_pipe_precedence PASSED [ 53%]\ntest_parser.py::TestParserHappyPaths::test_function_and_expref PASSED    [ 55%]\ntest_parser.py::TestParserHappyPaths::test_multi_select_list_and_hash PASSED [ 57%]\ntest_parser.py::TestParsedResult::test_search_evaluates_expression PASSED [ 59%]\ntest_parser.py::TestParsedResult::test_search_with_custom_options PASSED [ 61%]\ntest_parser.py::TestParsedResult::test_render_dot_file_and_repr PASSED   [ 63%]\ntest_parser.py::TestParserCache::test_cache_returns_same_instance PASSED [ 65%]\ntest_parser.py::TestParserCache::test_purge_clears_cache PASSED          [ 67%]\ntest_parser.py::TestParserCache::test_lru_eviction_at_max_size PASSED    [ 69%]\ntest_parser.py::TestParserCache::test_thread_safe_concurrent_parsing PASSED [ 71%]\ntest_parser.py::TestParserAsync::test_parse_async_and_search_async PASSED [ 73%]\ntest_parser.py::TestParserAsync::test_parse_async_propagates_parse_error PASSED [ 75%]\ntest_parser.py::TestParserErrors::test_incomplete_expression_errors[] FAILED [ 76%]\ntest_parser.py::TestParserErrors::test_incomplete_expression_errors[a.] PASSED [ 78%]\ntest_parser.py::TestParserErrors::test_incomplete_expression_errors[a[] PASSED [ 80%]\ntest_parser.py::TestParserErrors::test_incomplete_expression_errors[{a:] PASSED [ 82%]\ntest_parser.py::TestParserErrors::test_incomplete_expression_errors[(a] PASSED [ 84%]\ntest_parser.py::TestParserErrors::test_unexpected_trailing_token PASSED  [ 86%]\ntest_parser.py::TestParserErrors::test_quoted_identifier_not_allowed_as_function_name PASSED [ 88%]\ntest_parser.py::TestParserErrors::test_invalid_function_name PASSED      [ 90%]\ntest_parser.py::TestParserErrors::test_invalid_slice_syntax[a[1:2:3:4]] PASSED [ 92%]\ntest_parser.py::TestParserErrors::test_invalid_slice_syntax[a[b:c]] PASSED [ 94%]\ntest_parser.py::TestParserErrors::test_invalid_token_after_dot PASSED    [ 96%]\ntest_parser.py::TestParserErrors::test_invalid_nud_token PASSED          [ 98%]\ntest_parser.py::TestParserErrors::test_lexer_error_sets_expression PASSED [100%]\n\n=================================== FAILURES ===================================\n_____________ TestParserErrors.test_incomplete_expression_errors[] _____________\ntest_parser.py:363: in test_incomplete_expression_errors\n    parser.parse(expr)\njmespath/parser.py:142: in parse\n    parsed_result = self._do_parse(expression)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^\njmespath/parser.py:157: in _do_parse\n    return self._parse(expression)\n           ^^^^^^^^^^^^^^^^^^^^^^^\njmespath/parser.py:170: in _parse\n    self._tokens = list(self.tokenizer)\n                   ^^^^^^^^^^^^^^^^^^^^\njmespath/lexer.py:98: in tokenize\n    self._initialize_for_expression(expression)\njmespath/lexer.py:238: in _initialize_for_expression\n    raise EmptyExpressionError()\nE   jmespath.exceptions.EmptyExpressionError: Invalid JMESPath expression: cannot be empty.\n=========================== short test summary info ============================\nFAILED test_parser.py::TestParserErrors::test_incomplete_expression_errors[]\n========================= 1 failed, 51 passed in 0.18s =========================\n",
+      "stderr": "/home/user/vaibhav/AutoResume_Filling/ResumeProjects/code-migration-swarm/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:300: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the \"fixture\" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\"\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+      "tests_total": 52,
+      "tests_passed": 51,
+      "tests_failed": 1,
+      "error_summary": "test_parser.py::TestParserErrors::test_incomplete_expression_errors[] FAILED [ 76%]\n=================================== FAILURES ===================================\nFAILED test_parser.py::TestParserErrors::test_incomplete_expression_errors[]",
+      "sandbox_backend": "subprocess"
+    },
+    "last_logs": [
+      {
+        "timestamp": "2026-12-29T21:38:37.722931",
+        "node": "transpiler_node",
+        "message": "Transpiling 'jmespath/parser.py' to modern async/typed code",
+        "level": "INFO"
+      },
+      {
+        "timestamp": "2026-12-29T21:39:07.741847",
+        "node": "test_synthesizer_node",
+        "message": "Synthesizing pytest test suite for 'jmespath/parser.py'",
+        "level": "INFO"
+      },
+      {
+        "timestamp": "2026-12-29T21:39:56.952469",
+        "node": "sandbox_execution_node",
+        "message": "Executing pytest suite in sandbox for 'jmespath/parser.py'",
+        "level": "INFO"
+      },
+      {
+        "timestamp": "2026-12-29T21:39:58.029264",
+        "node": "sandbox_execution_node",
+        "message": "Sandbox result: FAILED (Passed: 48, Failed: 4)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T21:39:58.030716",
+        "node": "self_healer_node",
+        "message": "Self-healing 'jmespath/parser.py' (Attempt 1/2)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T21:40:37.118046",
+        "node": "sandbox_execution_node",
+        "message": "Executing pytest suite in sandbox for 'jmespath/parser.py'",
+        "level": "INFO"
+      },
+      {
+        "timestamp": "2026-12-29T21:40:38.152523",
+        "node": "sandbox_execution_node",
+        "message": "Sandbox result: FAILED (Passed: 50, Failed: 2)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T21:40:38.153347",
+        "node": "self_healer_node",
+        "message": "Self-healing 'jmespath/parser.py' (Attempt 2/2)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T21:41:13.323638",
+        "node": "sandbox_execution_node",
+        "message": "Executing pytest suite in sandbox for 'jmespath/parser.py'",
+        "level": "INFO"
+      },
+      {
+        "timestamp": "2026-12-29T21:41:14.299022",
+        "node": "sandbox_execution_node",
+        "message": "Sandbox result: FAILED (Passed: 51, Failed: 1)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T21:41:14.299886",
+        "node": "human_review_node",
+        "message": "Human review requested for 'jmespath/parser.py' after exceeding retry limit",
+        "level": "CAUTION"
+      },
+      {
+        "timestamp": "2026-12-29T21:41:14.543719",
+        "node": "pr_generator_node",
+        "message": "Generating Pull Request summary for 7/8 migrated files (status=PARTIAL_FAILURE)",
+        "level": "WARNING"
+      }
+    ]
+  }
+}

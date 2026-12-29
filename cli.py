@@ -5,7 +5,6 @@ cli.py
 Rich-powered command-line interface for the Autonomous Code Migration Swarm.
 """
 
-import os
 import sys
 import argparse
 from pathlib import Path
@@ -14,12 +13,14 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 from rich.syntax import Syntax
-from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich.prompt import Confirm
 
 from code_migration_swarm.llm_client import get_llm_client
 from code_migration_swarm.graph import SwarmGraphBuilder
 from code_migration_swarm.state import MigrationState
+from code_migration_swarm.upgrade_rules import load_upgrade_profile
+from code_migration_swarm.env_manager import DualEnvironmentManager
+from code_migration_swarm.git_manager import save_migration_to_git
 
 
 console = Console()
@@ -41,10 +42,22 @@ def print_banner():
 def run_cli():
     parser = argparse.ArgumentParser(description="Autonomous Enterprise Code Migration Swarm")
     parser.add_argument("--target", "-t", type=str, default="benchmarks/legacy_payment_service", help="Target project directory to migrate")
-    parser.add_argument("--provider", "-p", type=str, default="ollama", choices=["ollama", "openai", "mock"], help="LLM Provider")
-    parser.add_argument("--model", "-m", type=str, default="qwen2.5-coder:14b", help="Model name")
+    parser.add_argument("--provider", "-p", type=str, default="agy", choices=["agy", "openai", "mock"], help="LLM Provider")
+    parser.add_argument("--model", "-m", type=str, default=None, help="Optional model name")
     parser.add_argument("--retries", "-r", type=int, default=3, help="Max self-healing retries before human-in-the-loop")
     parser.add_argument("--stack", "-s", type=str, default="python_legacy_to_async_fastapi", help="Target architecture stack")
+    parser.add_argument("--rules-file", type=str, default=None, help="Optional JSON/YAML upgrade rules file for any Python library")
+    parser.add_argument("--check-deps", action="store_true", help="Run dry-run transitive dependency conflict check (uv/pip)")
+    parser.add_argument("--checkpoint", type=str, default=None, help="Path to persistent migration checkpoint JSON file")
+    parser.add_argument("--resume", action="store_true", help="Resume from checkpoint, skipping completed files and retrying only failed/pending")
+    parser.add_argument("--max-failures-before-reset", type=int, default=2, help="Force clean re-migration from legacy source after N failures on a file")
+    parser.add_argument("--skip-architect", action="store_true", help="Skip LLM architect node to save ~25% of LLM calls")
+    parser.add_argument("--use-repo-tests", action="store_true", help="Skip LLM test synthesis and use lightweight import smoke test (use repo's own pytest suite)")
+    parser.add_argument("--test-cmd", type=str, default=None, help="Real repo test command to run inside the sandbox (e.g. 'pytest -q tests')")
+    parser.add_argument("--legacy-python", type=str, default=None, help="Optional isolated Python version for legacy baseline env (e.g. '3.9')")
+    parser.add_argument("--target-python", type=str, default=None, help="Optional isolated Python version for target migrated env (e.g. '3.12')")
+    parser.add_argument("--git-branch", type=str, default=None, help="Save migrated code onto a new git branch and commit it")
+    parser.add_argument("--git-tag", type=str, default=None, help="Optional git tag name for the migrated version")
     args = parser.parse_args()
 
     print_banner()
@@ -63,10 +76,33 @@ def run_cli():
         border_style="cyan"
     ))
 
-    # Initialize LLM & Graph
+    # Initialize LLM, optional DualEnvironmentManager & Graph
+    dual_mgr = None
+    target_env = None
+    if args.legacy_python or args.target_python:
+        dual_mgr = DualEnvironmentManager(
+            legacy_python=args.legacy_python,
+            target_python=args.target_python,
+        )
+        dual_mgr.setup(install_test_runner=True)
+        target_env = dual_mgr.target_env
+
     with console.status("[bold green]Initializing Multi-Agent LangGraph Swarm...[/bold green]", spinner="dots"):
         llm = get_llm_client(provider=args.provider, model=args.model)
-        builder = SwarmGraphBuilder(llm=llm)
+        upgrade_profile = load_upgrade_profile(args.rules_file) if args.rules_file else None
+        ckpt_path = args.checkpoint or str(target_dir / ".migration_checkpoint.json")
+        builder = SwarmGraphBuilder(
+            llm=llm,
+            upgrade_profile=upgrade_profile,
+            check_dep_conflicts=args.check_deps,
+            checkpoint_path=ckpt_path,
+            resume=args.resume,
+            max_file_failures_before_reset=args.max_failures_before_reset,
+            skip_architect=args.skip_architect,
+            use_repo_tests=args.use_repo_tests,
+            target_env=target_env,
+            test_cmd=args.test_cmd,
+        )
         graph = builder.build(with_checkpointer=True)
 
     initial_state: MigrationState = {
@@ -148,6 +184,27 @@ def run_cli():
                 pr_md = node_output.get("pr_summary", "")
                 console.print("\n" + "=" * 80)
                 console.print(Panel(pr_md, title="[bold green]Executive Pull Request & Migration Changelog[/bold green]", border_style="green"))
+                if args.git_branch:
+                    final_state = graph.get_state(config).values
+                    git_info = save_migration_to_git(
+                        repo_root=target_dir,
+                        completed_files=final_state.get("completed_files", []),
+                        branch_name=args.git_branch,
+                        tag_name=args.git_tag,
+                        updated_requirements=(node_output.get("dependency_changes") or {}).get("updated_requirements"),
+                        pr_summary=pr_md,
+                    )
+                    console.print(Panel(
+                        f"[bold green]Branch:[/bold green] {git_info['branch']} (from {git_info['original_branch']})\n"
+                        f"[bold green]Commit:[/bold green] {git_info['commit_sha']}\n"
+                        f"[bold green]Tag:[/bold green] {git_info['tag'] or 'none'}\n"
+                        f"[bold green]Files:[/bold green] {', '.join(git_info['files_written'])}",
+                        title="[bold cyan]Saved Migrated Version to Git[/bold cyan]",
+                        border_style="cyan",
+                    ))
+
+    if dual_mgr:
+        dual_mgr.cleanup()
 
     console.print("\n[bold green]🎉 Migration Swarm Execution Completed Successfully![/bold green]\n")
 

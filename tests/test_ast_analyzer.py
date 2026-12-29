@@ -54,3 +54,26 @@ def test_topological_migration_order(tmp_path: Path):
     # base.py must precede models.py, which must precede service.py
     assert order.index("base.py") < order.index("models.py")
     assert order.index("models.py") < order.index("service.py")
+
+
+def test_package_aware_duplicate_stems_and_relative_imports(tmp_path: Path):
+    pkg_a = tmp_path / "pkg_a"
+    pkg_b = tmp_path / "pkg_b"
+    pkg_a.mkdir()
+    pkg_b.mkdir()
+    (pkg_a / "__init__.py").write_text("")
+    (pkg_b / "__init__.py").write_text("")
+    (pkg_a / "utils.py").write_text("def helper_a(): return 1")
+    (pkg_b / "utils.py").write_text("def helper_b(): return 2")
+    (pkg_a / "service.py").write_text("from .utils import helper_a\ndef run(): return helper_a()")
+    (pkg_b / "service.py").write_text("from pkg_b.utils import helper_b\ndef run(): return helper_b()")
+
+    analyzer = CodeASTAnalyzer(str(tmp_path))
+    graph = analyzer.build_dependency_graph()
+
+    assert graph["pkg_a/service.py"] == ["pkg_a/utils.py"]
+    assert graph["pkg_b/service.py"] == ["pkg_b/utils.py"]
+
+    order = analyzer.get_migration_order()
+    assert order.index("pkg_a/utils.py") < order.index("pkg_a/service.py")
+    assert order.index("pkg_b/utils.py") < order.index("pkg_b/service.py")

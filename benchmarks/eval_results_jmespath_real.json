@@ -1,0 +1,145 @@
+{
+  "repo": "https://github.com/jmespath/jmespath.py",
+  "dep_graph": {
+    "jmespath/__init__.py": [
+      "jmespath/parser.py",
+      "jmespath/visitor.py"
+    ],
+    "jmespath/ast.py": [],
+    "jmespath/compat.py": [],
+    "jmespath/exceptions.py": [
+      "jmespath/compat.py"
+    ],
+    "jmespath/functions.py": [
+      "jmespath/__init__.py",
+      "jmespath/compat.py",
+      "jmespath/exceptions.py"
+    ],
+    "jmespath/lexer.py": [
+      "jmespath/exceptions.py"
+    ],
+    "jmespath/parser.py": [
+      "jmespath/__init__.py",
+      "jmespath/ast.py",
+      "jmespath/compat.py",
+      "jmespath/exceptions.py",
+      "jmespath/lexer.py",
+      "jmespath/visitor.py"
+    ],
+    "jmespath/visitor.py": [
+      "jmespath/__init__.py",
+      "jmespath/compat.py",
+      "jmespath/functions.py"
+    ]
+  },
+  "topo_order": [
+    "jmespath/ast.py",
+    "jmespath/compat.py",
+    "jmespath/exceptions.py",
+    "jmespath/lexer.py",
+    "jmespath/__init__.py",
+    "jmespath/functions.py",
+    "jmespath/visitor.py",
+    "jmespath/parser.py"
+  ],
+  "swarm_status": "PARTIAL_FAILURE",
+  "files_migrated": 4,
+  "total_files": 8,
+  "migrated_file_names": [
+    "jmespath/ast.py",
+    "jmespath/compat.py",
+    "jmespath/exceptions.py",
+    "jmespath/lexer.py"
+  ],
+  "elapsed_s": 321.18,
+  "official_tests_exit_code": 1,
+  "test_tail": "e-packages/pytest_asyncio/plugin.py:300: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the \"fixture\" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\"\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+  "failure_diagnostics": {
+    "failed_module": "jmespath/__init__.py",
+    "sandbox_results": {
+      "success": false,
+      "exit_code": 2,
+      "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.11, pytest-9.2.0, pluggy-1.7.0 -- /home/user/vaibhav/AutoResume_Filling/ResumeProjects/code-migration-swarm/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /tmp/swarm_sandbox_a5xo72xf\nplugins: asyncio-1.4.1, langsmith-0.14.14, anyio-4.15.1\nasyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 0 items / 1 error\n\n==================================== ERRORS ====================================\n______________________ ERROR collecting test___init__.py _______________________\nImportError while importing test module '/tmp/swarm_sandbox_a5xo72xf/test___init__.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/home/user/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntest___init__.py:8: in <module>\n    import jmespath\njmespath/__init__.py:5: in <module>\n    from . import parser\nE   ImportError: cannot import name 'parser' from partially initialized module 'jmespath' (most likely due to a circular import) (/tmp/swarm_sandbox_a5xo72xf/jmespath/__init__.py)\n=========================== short test summary info ============================\nERROR test___init__.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n=============================== 1 error in 0.17s ===============================\n",
+      "stderr": "/home/user/vaibhav/AutoResume_Filling/ResumeProjects/code-migration-swarm/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:300: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the \"fixture\" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\"\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+      "tests_total": 0,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "error_summary": "==================================== ERRORS ====================================\n______________________ ERROR collecting test___init__.py _______________________\nTraceback:\nERROR test___init__.py",
+      "sandbox_backend": "subprocess"
+    },
+    "last_logs": [
+      {
+        "timestamp": "2026-12-29T21:27:06.930094",
+        "node": "transpiler_node",
+        "message": "Transpiling 'jmespath/__init__.py' to modern async/typed code",
+        "level": "INFO"
+      },
+      {
+        "timestamp": "2026-12-29T21:27:17.130017",
+        "node": "test_synthesizer_node",
+        "message": "Synthesizing pytest test suite for 'jmespath/__init__.py'",
+        "level": "INFO"
+      },
+      {
+        "timestamp": "2026-12-29T21:27:41.371664",
+        "node": "sandbox_execution_node",
+        "message": "Executing pytest suite in sandbox for 'jmespath/__init__.py'",
+        "level": "INFO"
+      },
+      {
+        "timestamp": "2026-12-29T21:27:42.371409",
+        "node": "sandbox_execution_node",
+        "message": "Sandbox result: FAILED (Passed: 0, Failed: 0)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T21:27:42.372242",
+        "node": "self_healer_node",
+        "message": "Self-healing 'jmespath/__init__.py' (Attempt 1/2)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T21:27:53.770146",
+        "node": "sandbox_execution_node",
+        "message": "Executing pytest suite in sandbox for 'jmespath/__init__.py'",
+        "level": "INFO"
+      },
+      {
+        "timestamp": "2026-12-29T21:27:54.746073",
+        "node": "sandbox_execution_node",
+        "message": "Sandbox result: FAILED (Passed: 0, Failed: 0)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T21:27:54.747674",
+        "node": "self_healer_node",
+        "message": "Self-healing 'jmespath/__init__.py' (Attempt 2/2)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T21:28:07.761764",
+        "node": "sandbox_execution_node",
+        "message": "Executing pytest suite in sandbox for 'jmespath/__init__.py'",
+        "level": "INFO"
+      },
+      {
+        "timestamp": "2026-12-29T21:28:08.773940",
+        "node": "sandbox_execution_node",
+        "message": "Sandbox result: FAILED (Passed: 0, Failed: 0)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T21:28:08.774676",
+        "node": "human_review_node",
+        "message": "Human review requested for 'jmespath/__init__.py' after exceeding retry limit",
+        "level": "CAUTION"
+      },
+      {
+        "timestamp": "2026-12-29T21:28:09.031708",
+        "node": "pr_generator_node",
+        "message": "Generating Pull Request summary for 4/8 migrated files (status=PARTIAL_FAILURE)",
+        "level": "WARNING"
+      }
+    ]
+  }
+}

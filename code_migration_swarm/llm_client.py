@@ -2,15 +2,16 @@
 llm_client.py
 -------------
 Unified LLM client interface supporting:
-1. Local Ollama (qwen2.5-coder:14b, deepseek-r1, qwen3)
+1. Google Antigravity CLI (`agy -p`)
 2. OpenAI API
 3. Deterministic Mock Provider (for offline testing & CI/CD)
 """
 
 import os
-import json
 import re
-from typing import Optional, Dict, Any, List
+import shutil
+import subprocess
+from typing import Optional
 import httpx
 
 
@@ -21,32 +22,52 @@ class LLMClient:
         raise NotImplementedError
 
 
-class OllamaClient(LLMClient):
-    """Interacts with local Ollama service (default: qwen2.5-coder:14b)."""
+class AgyClient(LLMClient):
+    """Interacts with Google Antigravity CLI (`agy --print`) for zero-Ollama, zero-API-key reasoning."""
 
-    def __init__(self, base_url: str = "http://localhost:11434", model: str = "qwen2.5-coder:14b", timeout: float = 120.0):
-        self.base_url = base_url.rstrip("/")
+    def __init__(
+        self,
+        model: Optional[str] = None,
+        effort: str = "low",
+        timeout: int = 180,
+        agy_bin: Optional[str] = None,
+    ):
         self.model = model
+        self.effort = effort
         self.timeout = timeout
+        self.agy_bin = agy_bin or shutil.which("agy") or "/home/user/.local/bin/agy"
 
     def invoke(self, system_prompt: str, user_prompt: str, temperature: float = 0.2) -> str:
-        url = f"{self.base_url}/api/chat"
-        payload = {
-            "model": self.model,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt}
-            ],
-            "options": {
-                "temperature": temperature
-            },
-            "stream": False
-        }
-        with httpx.Client(timeout=self.timeout) as client:
-            resp = client.post(url, json=payload)
-            resp.raise_for_status()
-            data = resp.json()
-            return data.get("message", {}).get("content", "")
+        combined_prompt = (
+            f"System Instructions:\n{system_prompt}\n\n"
+            f"User Request:\n{user_prompt}\n\n"
+            "IMPORTANT: Do NOT call any tools, do NOT read or edit any files. "
+            "Respond directly with the requested output only."
+        )
+        cmd = [
+            self.agy_bin,
+            "-p",
+            "Follow the prompt provided on standard input and respond with the requested output only.",
+            "--disable-slash-commands",
+            "--print-timeout",
+            f"{self.timeout}s",
+            "--effort",
+            self.effort,
+        ]
+        if self.model:
+            cmd.extend(["--model", self.model])
+
+        proc = subprocess.run(
+            cmd,
+            input=combined_prompt,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=self.timeout + 15,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(f"agy failed (exit {proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}")
+        return proc.stdout.strip()
 
 
 class OpenAIClient(LLMClient):
@@ -169,27 +190,18 @@ class MockClient(LLMClient):
         return "Processed successfully."
 
 
-def get_llm_client(provider: str = "ollama", model: Optional[str] = None) -> LLMClient:
+def get_llm_client(provider: str = "agy", model: Optional[str] = None) -> LLMClient:
     """Factory to instantiate the appropriate LLM client."""
     provider_clean = provider.lower().strip()
-    if provider_clean == "ollama":
-        target_model = model or "qwen2.5-coder:14b"
-        return OllamaClient(model=target_model)
+    if provider_clean == "agy":
+        return AgyClient(model=model)
     elif provider_clean == "openai":
         target_model = model or "gpt-4o-mini"
         return OpenAIClient(model=target_model)
     elif provider_clean == "mock":
         return MockClient()
     else:
-        # Fallback to local Ollama if available, otherwise Mock
-        try:
-            with httpx.Client(timeout=2.0) as client:
-                resp = client.get("http://localhost:11434/api/tags")
-                if resp.status_code == 200:
-                    return OllamaClient(model=model or "qwen2.5-coder:14b")
-        except Exception:
-            pass
-        return MockClient()
+        return AgyClient(model=model)
 
 
 def extract_code_block(text: str, default_lang: str = "python") -> str:

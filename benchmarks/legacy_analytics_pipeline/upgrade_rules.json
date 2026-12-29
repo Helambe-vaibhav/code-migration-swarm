@@ -1,0 +1,18 @@
+{
+  "name": "analytics_pipeline_upgrade",
+  "description": "General upgrade rules verifying AST rule detection and version pin bumping",
+  "target_versions": {
+    "pydantic": ">=2.10.0"
+  },
+  "rules": [
+    {
+      "id": "replace_percent_format",
+      "kind": "deprecated_pattern",
+      "package": "stdlib",
+      "old": "% \\(",
+      "new": "f-string formatting",
+      "note": "Prefer modern Python 3.12 f-strings over % formatting"
+    }
+  ]
+}
+

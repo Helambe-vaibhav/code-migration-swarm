@@ -1,0 +1,19 @@
+{
+  "repo": "https://github.com/hukkin/tomli-w",
+  "dep_graph": {
+    "tomli_w/__init__.py": [
+      "tomli_w/_writer.py"
+    ],
+    "tomli_w/_writer.py": []
+  },
+  "topo_order": [
+    "tomli_w/_writer.py",
+    "tomli_w/__init__.py"
+  ],
+  "swarm_status": "COMPLETED",
+  "files_migrated": 2,
+  "total_files": 2,
+  "elapsed_s": 92.5,
+  "official_tests_exit_code": 0,
+  "test_tail": "e-packages/pytest_asyncio/plugin.py:300: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the \"fixture\" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\"\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n"
+}

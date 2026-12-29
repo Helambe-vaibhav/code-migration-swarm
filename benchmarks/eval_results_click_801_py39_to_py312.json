@@ -1,0 +1,86 @@
+{
+  "repo": "https://github.com/pallets/click",
+  "legacy_tag": "8.0.1",
+  "legacy_python": "3.9.23",
+  "target_python": "3.12.11",
+  "original_sha": "baea623",
+  "new_branch": "migration/click-801-to-py312",
+  "new_commit_sha": "508f981",
+  "tag": "migrated-v1.0",
+  "swarm_status": "COMPLETED",
+  "files_migrated": 17,
+  "total_files": 17,
+  "chunk_resume_elapsed_s": 86.4,
+  "migrated_metric": "METRIC rc=3 ms=351.89 peak_kb=8798.49",
+  "migrated_summary": "",
+  "diff_stats": {
+    "click/_textwrap.py": {
+      "added": 15,
+      "removed": 12
+    },
+    "click/_unicodefun.py": {
+      "added": 18,
+      "removed": 13
+    },
+    "click/_compat.py": {
+      "added": 71,
+      "removed": 104
+    },
+    "click/_winconsole.py": {
+      "added": 84,
+      "removed": 36
+    },
+    "click/globals.py": {
+      "added": 16,
+      "removed": 18
+    },
+    "click/parser.py": {
+      "added": 117,
+      "removed": 126
+    },
+    "click/_termui_impl.py": {
+      "added": 136,
+      "removed": 198
+    },
+    "click/exceptions.py": {
+      "added": 38,
+      "removed": 36
+    },
+    "click/formatting.py": {
+      "added": 44,
+      "removed": 39
+    },
+    "click/shell_completion.py": {
+      "added": 22,
+      "removed": 20
+    },
+    "click/decorators.py": {
+      "added": 77,
+      "removed": 140
+    },
+    "click/utils.py": {
+      "added": 116,
+      "removed": 224
+    },
+    "click/types.py": {
+      "added": 101,
+      "removed": 114
+    },
+    "click/termui.py": {
+      "added": 81,
+      "removed": 86
+    },
+    "click/testing.py": {
+      "added": 80,
+      "removed": 103
+    },
+    "click/__init__.py": {
+      "added": 0,
+      "removed": 0
+    },
+    "click/core.py": {
+      "added": 9,
+      "removed": 0
+    }
+  }
+}

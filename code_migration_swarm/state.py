@@ -44,6 +44,7 @@ class SandboxExecutionResult(BaseModel):
     tests_passed: int = 0
     tests_failed: int = 0
     error_summary: Optional[str] = None
+    sandbox_backend: str = "subprocess"
 
 
 class MigrationState(TypedDict):
@@ -70,5 +71,6 @@ class MigrationState(TypedDict):
     human_comments: Optional[str]
     completed_files: List[Dict[str, Any]]
     pr_summary: Optional[str]
+    dependency_changes: Optional[Dict[str, Any]]
     status: str
     logs: List[Dict[str, Any]]

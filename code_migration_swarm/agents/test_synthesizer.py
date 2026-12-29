@@ -28,8 +28,12 @@ Mandatory Testing Standards:
         self.llm = llm
 
     def synthesize_tests(self, file_path: str, legacy_code: str, modernized_code: str) -> str:
-        stem = Path(file_path).stem
-        user_prompt = f"""Module Under Test: {file_path} (importable as '{stem}')
+        p = Path(file_path)
+        if p.name == "__init__.py":
+            mod_name = ".".join(p.parts[:-1]) or p.stem
+        else:
+            mod_name = ".".join(p.with_suffix("").parts)
+        user_prompt = f"""Module Under Test: {file_path} (importable as '{mod_name}')
 
 Legacy Reference Code:
 ```python
@@ -41,7 +45,7 @@ Modernized Target Code:
 {modernized_code}
 ```
 
-Generate a complete, production-grade pytest test suite testing '{stem}'."""
+Generate a complete, production-grade pytest test suite testing '{mod_name}'."""
 
         raw_output = self.llm.invoke(self.SYSTEM_PROMPT, user_prompt, temperature=0.1)
         return extract_code_block(raw_output)

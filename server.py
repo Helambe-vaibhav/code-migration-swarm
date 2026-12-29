@@ -5,11 +5,8 @@ FastAPI web server providing REST endpoints and serving the modern interactive
 dashboard for visual monitoring, DAG node tracking, code diffs, and HITL approvals.
 """
 
-import os
-import sys
-import threading
 from pathlib import Path
-from typing import Optional, Dict, Any, List
+from typing import Optional
 
 from fastapi import FastAPI, BackgroundTasks, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -42,8 +39,8 @@ swarm_session = {
 
 class StartMigrationRequest(BaseModel):
     target_dir: str = "benchmarks/legacy_payment_service"
-    provider: str = "ollama"
-    model: str = "qwen2.5-coder:14b"
+    provider: str = "agy"
+    model: Optional[str] = None
     max_retries: int = 3
     target_stack: str = "python_legacy_to_async_fastapi"
 

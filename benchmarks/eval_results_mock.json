@@ -1,0 +1,387 @@
+{
+  "timestamp": "2026-12-29T19:14:41.717568",
+  "provider": "mock",
+  "model": "deterministic-mock",
+  "max_retries": 1,
+  "results": [
+    {
+      "repo": "legacy_payment_service",
+      "provider": "mock",
+      "model": "deterministic-mock",
+      "final_status": "COMPLETED",
+      "migration_time_s": 3.92,
+      "expected_files": 3,
+      "files_migrated": 4,
+      "total_retries": 0,
+      "llm_synthesized_tests_passed": 4,
+      "legacy_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 87,
+        "functions": 9,
+        "type_hint_pct": 0.0,
+        "async_pct": 0.0,
+        "anti_patterns": 6,
+        "avg_complexity": 2.67
+      },
+      "migrated_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 42,
+        "functions": 3,
+        "type_hint_pct": 100.0,
+        "async_pct": 100.0,
+        "anti_patterns": 0,
+        "avg_complexity": 1.0
+      },
+      "legacy_char": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "pass_rate": 100.0,
+        "runtime_ms": 1006.62,
+        "details": [
+          {
+            "case": "account_model",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "payment_model",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "invalid_amount",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "sender_not_found",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "insufficient_funds",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "valid_transfer",
+            "status": "PASS",
+            "error": null
+          }
+        ],
+        "import_errors": []
+      },
+      "migrated_char": {
+        "total": 6,
+        "passed": 0,
+        "failed": 6,
+        "pass_rate": 0.0,
+        "runtime_ms": 0.02,
+        "details": [
+          {
+            "case": "account_model",
+            "status": "FAIL",
+            "error": "AttributeError: module 'models' has no attribute 'Account'"
+          },
+          {
+            "case": "payment_model",
+            "status": "FAIL",
+            "error": "AttributeError: module 'models' has no attribute 'PaymentRecord'"
+          },
+          {
+            "case": "invalid_amount",
+            "status": "FAIL",
+            "error": "AttributeError: module 'service' has no attribute 'process_transfer'"
+          },
+          {
+            "case": "sender_not_found",
+            "status": "FAIL",
+            "error": "AttributeError: module 'service' has no attribute 'process_transfer'"
+          },
+          {
+            "case": "insufficient_funds",
+            "status": "FAIL",
+            "error": "AttributeError: module 'service' has no attribute 'process_transfer'"
+          },
+          {
+            "case": "valid_transfer",
+            "status": "FAIL",
+            "error": "AttributeError: module 'service' has no attribute 'process_transfer'"
+          }
+        ],
+        "import_errors": []
+      },
+      "deltas": {
+        "char_pass_rate_delta": -100.0,
+        "runtime_ms_delta": -1006.6,
+        "type_hint_pct_delta": 100.0,
+        "async_pct_delta": 100.0,
+        "antipatterns_delta": -6,
+        "complexity_delta": -1.67,
+        "loc_delta": -45
+      },
+      "verdict": "DEGRADED (major behavioral regression)"
+    },
+    {
+      "repo": "legacy_inventory_service",
+      "provider": "mock",
+      "model": "deterministic-mock",
+      "final_status": "COMPLETED",
+      "migration_time_s": 2.37,
+      "expected_files": 3,
+      "files_migrated": 3,
+      "total_retries": 0,
+      "llm_synthesized_tests_passed": 3,
+      "legacy_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 107,
+        "functions": 14,
+        "type_hint_pct": 0.0,
+        "async_pct": 0.0,
+        "anti_patterns": 9,
+        "avg_complexity": 4.0
+      },
+      "migrated_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 42,
+        "functions": 3,
+        "type_hint_pct": 100.0,
+        "async_pct": 100.0,
+        "anti_patterns": 0,
+        "avg_complexity": 1.0
+      },
+      "legacy_char": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "pass_rate": 100.0,
+        "runtime_ms": 203.42,
+        "details": [
+          {
+            "case": "product_methods",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "add_product_valid",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "add_product_validation",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "add_duplicate",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "reserve_stock",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "restock",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "summary",
+            "status": "PASS",
+            "error": null
+          }
+        ],
+        "import_errors": []
+      },
+      "migrated_char": {
+        "total": 7,
+        "passed": 0,
+        "failed": 7,
+        "pass_rate": 0.0,
+        "runtime_ms": 0.02,
+        "details": [
+          {
+            "case": "product_methods",
+            "status": "FAIL",
+            "error": "AttributeError: module 'models' has no attribute 'Product'"
+          },
+          {
+            "case": "add_product_valid",
+            "status": "FAIL",
+            "error": "AttributeError: module 'service' has no attribute 'add_product'"
+          },
+          {
+            "case": "add_product_validation",
+            "status": "FAIL",
+            "error": "AttributeError: module 'service' has no attribute 'add_product'"
+          },
+          {
+            "case": "add_duplicate",
+            "status": "FAIL",
+            "error": "AttributeError: module 'service' has no attribute 'add_product'"
+          },
+          {
+            "case": "reserve_stock",
+            "status": "FAIL",
+            "error": "AttributeError: module 'service' has no attribute 'add_product'"
+          },
+          {
+            "case": "restock",
+            "status": "FAIL",
+            "error": "AttributeError: module 'service' has no attribute 'add_product'"
+          },
+          {
+            "case": "summary",
+            "status": "FAIL",
+            "error": "AttributeError: module 'service' has no attribute 'add_product'"
+          }
+        ],
+        "import_errors": []
+      },
+      "deltas": {
+        "char_pass_rate_delta": -100.0,
+        "runtime_ms_delta": -203.4,
+        "type_hint_pct_delta": 100.0,
+        "async_pct_delta": 100.0,
+        "antipatterns_delta": -9,
+        "complexity_delta": -3.0,
+        "loc_delta": -65
+      },
+      "verdict": "DEGRADED (major behavioral regression)"
+    },
+    {
+      "repo": "legacy_order_pricing",
+      "provider": "mock",
+      "model": "deterministic-mock",
+      "final_status": "COMPLETED",
+      "migration_time_s": 2.37,
+      "expected_files": 3,
+      "files_migrated": 3,
+      "total_retries": 0,
+      "llm_synthesized_tests_passed": 3,
+      "legacy_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 98,
+        "functions": 11,
+        "type_hint_pct": 0.0,
+        "async_pct": 0.0,
+        "anti_patterns": 9,
+        "avg_complexity": 4.0
+      },
+      "migrated_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 42,
+        "functions": 3,
+        "type_hint_pct": 100.0,
+        "async_pct": 100.0,
+        "anti_patterns": 0,
+        "avg_complexity": 1.0
+      },
+      "legacy_char": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "pass_rate": 100.0,
+        "runtime_ms": 121.91,
+        "details": [
+          {
+            "case": "line_item",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "empty_order",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "coupon_and_unknown",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "small_order_shipping",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "discount_cap",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "free_shipping_threshold",
+            "status": "PASS",
+            "error": null
+          }
+        ],
+        "import_errors": []
+      },
+      "migrated_char": {
+        "total": 6,
+        "passed": 0,
+        "failed": 6,
+        "pass_rate": 0.0,
+        "runtime_ms": 0.02,
+        "details": [
+          {
+            "case": "line_item",
+            "status": "FAIL",
+            "error": "AttributeError: module 'schemas' has no attribute 'LineItem'"
+          },
+          {
+            "case": "empty_order",
+            "status": "FAIL",
+            "error": "AttributeError: module 'schemas' has no attribute 'Order'"
+          },
+          {
+            "case": "coupon_and_unknown",
+            "status": "FAIL",
+            "error": "AttributeError: module 'discounts' has no attribute 'get_coupon_rate'"
+          },
+          {
+            "case": "small_order_shipping",
+            "status": "FAIL",
+            "error": "AttributeError: module 'schemas' has no attribute 'Order'"
+          },
+          {
+            "case": "discount_cap",
+            "status": "FAIL",
+            "error": "AttributeError: module 'schemas' has no attribute 'Order'"
+          },
+          {
+            "case": "free_shipping_threshold",
+            "status": "FAIL",
+            "error": "AttributeError: module 'schemas' has no attribute 'Order'"
+          }
+        ],
+        "import_errors": []
+      },
+      "deltas": {
+        "char_pass_rate_delta": -100.0,
+        "runtime_ms_delta": -121.89,
+        "type_hint_pct_delta": 100.0,
+        "async_pct_delta": 100.0,
+        "antipatterns_delta": -9,
+        "complexity_delta": -3.0,
+        "loc_delta": -56
+      },
+      "verdict": "DEGRADED (major behavioral regression)"
+    }
+  ]
+}

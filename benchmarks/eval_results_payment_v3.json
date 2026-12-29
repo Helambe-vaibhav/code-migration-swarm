@@ -1,0 +1,132 @@
+{
+  "timestamp": "2026-12-29T20:31:58.478802",
+  "provider": "agy",
+  "model": null,
+  "max_retries": 2,
+  "results": [
+    {
+      "repo": "legacy_payment_service",
+      "provider": "agy",
+      "model": null,
+      "final_status": "COMPLETED",
+      "migration_time_s": 211.25,
+      "expected_files": 3,
+      "files_migrated": 4,
+      "total_retries": 0,
+      "llm_synthesized_tests_passed": 125,
+      "legacy_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 87,
+        "functions": 9,
+        "type_hint_pct": 0.0,
+        "async_pct": 0.0,
+        "anti_patterns": 6,
+        "avg_complexity": 2.67
+      },
+      "migrated_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 250,
+        "functions": 13,
+        "type_hint_pct": 100.0,
+        "async_pct": 38.5,
+        "anti_patterns": 0,
+        "avg_complexity": 6.67
+      },
+      "legacy_char": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "pass_rate": 100.0,
+        "runtime_ms": 1325.61,
+        "details": [
+          {
+            "case": "account_model",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "payment_model",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "invalid_amount",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "sender_not_found",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "insufficient_funds",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "valid_transfer",
+            "status": "PASS",
+            "error": null
+          }
+        ],
+        "import_errors": []
+      },
+      "migrated_char": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "pass_rate": 100.0,
+        "runtime_ms": 1233.47,
+        "details": [
+          {
+            "case": "account_model",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "payment_model",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "invalid_amount",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "sender_not_found",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "insufficient_funds",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "valid_transfer",
+            "status": "PASS",
+            "error": null
+          }
+        ],
+        "import_errors": []
+      },
+      "failure_diagnostics": null,
+      "deltas": {
+        "char_pass_rate_delta": 0.0,
+        "runtime_ms_delta": -92.14,
+        "type_hint_pct_delta": 100.0,
+        "async_pct_delta": 38.5,
+        "antipatterns_delta": -6,
+        "complexity_delta": 4.0,
+        "loc_delta": 163
+      },
+      "verdict": "IMPROVED (equivalence preserved + quality up)"
+    }
+  ]
+}

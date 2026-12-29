@@ -1,0 +1,360 @@
+{
+  "timestamp": "2026-12-29T19:27:13.750447",
+  "provider": "agy",
+  "model": null,
+  "max_retries": 2,
+  "results": [
+    {
+      "repo": "legacy_payment_service",
+      "provider": "agy",
+      "model": null,
+      "final_status": "COMPLETED",
+      "migration_time_s": 82.6,
+      "expected_files": 3,
+      "files_migrated": 0,
+      "total_retries": 0,
+      "llm_synthesized_tests_passed": 0,
+      "legacy_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 87,
+        "functions": 9,
+        "type_hint_pct": 0.0,
+        "async_pct": 0.0,
+        "anti_patterns": 6,
+        "avg_complexity": 2.67
+      },
+      "migrated_ast": {
+        "files": 0,
+        "compile_ok": 0,
+        "compile_rate_pct": 0.0,
+        "loc": 0,
+        "functions": 0,
+        "type_hint_pct": 0.0,
+        "async_pct": 0.0,
+        "anti_patterns": 0,
+        "avg_complexity": 0.0
+      },
+      "legacy_char": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "pass_rate": 100.0,
+        "runtime_ms": 1144.86,
+        "details": [
+          {
+            "case": "account_model",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "payment_model",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "invalid_amount",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "sender_not_found",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "insufficient_funds",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "valid_transfer",
+            "status": "PASS",
+            "error": null
+          }
+        ],
+        "import_errors": []
+      },
+      "migrated_char": {
+        "total": 6,
+        "passed": 0,
+        "failed": 6,
+        "pass_rate": 0.0,
+        "runtime_ms": 0.0,
+        "import_errors": [
+          "models: ModuleNotFoundError: No module named 'models'",
+          "database: ModuleNotFoundError: No module named 'database'",
+          "service: ModuleNotFoundError: No module named 'service'"
+        ],
+        "details": []
+      },
+      "deltas": {
+        "char_pass_rate_delta": -100.0,
+        "runtime_ms_delta": -1144.86,
+        "type_hint_pct_delta": 0.0,
+        "async_pct_delta": 0.0,
+        "antipatterns_delta": -6,
+        "complexity_delta": -2.67,
+        "loc_delta": -87
+      },
+      "verdict": "DEGRADED (import/compile failure)"
+    },
+    {
+      "repo": "legacy_inventory_service",
+      "provider": "agy",
+      "model": null,
+      "final_status": "COMPLETED",
+      "migration_time_s": 188.67,
+      "expected_files": 3,
+      "files_migrated": 3,
+      "total_retries": 1,
+      "llm_synthesized_tests_passed": 106,
+      "legacy_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 107,
+        "functions": 14,
+        "type_hint_pct": 0.0,
+        "async_pct": 0.0,
+        "anti_patterns": 9,
+        "avg_complexity": 4.0
+      },
+      "migrated_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 181,
+        "functions": 13,
+        "type_hint_pct": 100.0,
+        "async_pct": 46.2,
+        "anti_patterns": 0,
+        "avg_complexity": 4.33
+      },
+      "legacy_char": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "pass_rate": 100.0,
+        "runtime_ms": 203.28,
+        "details": [
+          {
+            "case": "product_methods",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "add_product_valid",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "add_product_validation",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "add_duplicate",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "reserve_stock",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "restock",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "summary",
+            "status": "PASS",
+            "error": null
+          }
+        ],
+        "import_errors": []
+      },
+      "migrated_char": {
+        "total": 7,
+        "passed": 2,
+        "failed": 5,
+        "pass_rate": 28.57,
+        "runtime_ms": 52.56,
+        "details": [
+          {
+            "case": "product_methods",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "add_product_valid",
+            "status": "FAIL",
+            "error": "TypeError: BaseModel.__init__() takes 1 positional argument but 6 were given"
+          },
+          {
+            "case": "add_product_validation",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "add_duplicate",
+            "status": "FAIL",
+            "error": "TypeError: BaseModel.__init__() takes 1 positional argument but 6 were given"
+          },
+          {
+            "case": "reserve_stock",
+            "status": "FAIL",
+            "error": "TypeError: BaseModel.__init__() takes 1 positional argument but 6 were given"
+          },
+          {
+            "case": "restock",
+            "status": "FAIL",
+            "error": "TypeError: BaseModel.__init__() takes 1 positional argument but 6 were given"
+          },
+          {
+            "case": "summary",
+            "status": "FAIL",
+            "error": "TypeError: BaseModel.__init__() takes 1 positional argument but 6 were given"
+          }
+        ],
+        "import_errors": []
+      },
+      "deltas": {
+        "char_pass_rate_delta": -71.43,
+        "runtime_ms_delta": -150.72,
+        "type_hint_pct_delta": 100.0,
+        "async_pct_delta": 46.2,
+        "antipatterns_delta": -9,
+        "complexity_delta": 0.33,
+        "loc_delta": 74
+      },
+      "verdict": "DEGRADED (major behavioral regression)"
+    },
+    {
+      "repo": "legacy_order_pricing",
+      "provider": "agy",
+      "model": null,
+      "final_status": "COMPLETED",
+      "migration_time_s": 186.91,
+      "expected_files": 3,
+      "files_migrated": 3,
+      "total_retries": 1,
+      "llm_synthesized_tests_passed": 137,
+      "legacy_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 98,
+        "functions": 11,
+        "type_hint_pct": 0.0,
+        "async_pct": 0.0,
+        "anti_patterns": 9,
+        "avg_complexity": 4.0
+      },
+      "migrated_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 152,
+        "functions": 9,
+        "type_hint_pct": 100.0,
+        "async_pct": 33.3,
+        "anti_patterns": 0,
+        "avg_complexity": 4.33
+      },
+      "legacy_char": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "pass_rate": 100.0,
+        "runtime_ms": 122.07,
+        "details": [
+          {
+            "case": "line_item",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "empty_order",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "coupon_and_unknown",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "small_order_shipping",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "discount_cap",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "free_shipping_threshold",
+            "status": "PASS",
+            "error": null
+          }
+        ],
+        "import_errors": []
+      },
+      "migrated_char": {
+        "total": 6,
+        "passed": 2,
+        "failed": 4,
+        "pass_rate": 33.33,
+        "runtime_ms": 125.54,
+        "details": [
+          {
+            "case": "line_item",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "empty_order",
+            "status": "FAIL",
+            "error": "TypeError: 'OrderTotalResponse' object is not subscriptable"
+          },
+          {
+            "case": "coupon_and_unknown",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "small_order_shipping",
+            "status": "FAIL",
+            "error": "TypeError: 'OrderTotalResponse' object is not subscriptable"
+          },
+          {
+            "case": "discount_cap",
+            "status": "FAIL",
+            "error": "TypeError: 'OrderTotalResponse' object is not subscriptable"
+          },
+          {
+            "case": "free_shipping_threshold",
+            "status": "FAIL",
+            "error": "TypeError: 'OrderTotalResponse' object is not subscriptable"
+          }
+        ],
+        "import_errors": []
+      },
+      "deltas": {
+        "char_pass_rate_delta": -66.67,
+        "runtime_ms_delta": 3.47,
+        "type_hint_pct_delta": 100.0,
+        "async_pct_delta": 33.3,
+        "antipatterns_delta": -9,
+        "complexity_delta": 0.33,
+        "loc_delta": 54
+      },
+      "verdict": "DEGRADED (major behavioral regression)"
+    }
+  ]
+}

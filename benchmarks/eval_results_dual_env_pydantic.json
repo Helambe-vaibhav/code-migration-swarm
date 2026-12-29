@@ -1,0 +1,29 @@
+{
+  "test": "dual_env_pydantic_v1_to_v2",
+  "legacy_env_python": "3.12.11",
+  "target_env_python": "3.12.11",
+  "legacy_in_v1_exit": 0,
+  "legacy_in_v2_exit": 1,
+  "legacy_in_v2_error": "AssertionError: V1 deprecations still present in v2: ['The `parse_obj` method is deprecated; use `model_validate` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/']",
+  "swarm_status": "COMPLETED",
+  "elapsed_s": 24.23,
+  "migrated_in_v2_exit": 0,
+  "migrated_in_v2_output": "PYDANTIC_VERSION: 2.14.4\nALL_CHAR_TESTS_PASSED",
+  "dependency_changes": {
+    "added": [],
+    "removed": [],
+    "retained": [
+      "pydantic"
+    ],
+    "bumped": [
+      "pydantic==1.10.21 -> pydantic>=2.10.0"
+    ],
+    "updated_requirements": "pydantic>=2.10.0\n",
+    "conflict_check": {
+      "ok": true,
+      "resolver": "uv",
+      "conflicts": null
+    }
+  },
+  "migrated_code": "from typing import Any\nfrom pydantic import BaseModel, ConfigDict, field_validator\n\n\nclass OrderItem(BaseModel):\n    \"\"\"Immutable validated order item model.\"\"\"\n\n    model_config = ConfigDict(frozen=True)\n\n    sku: str\n    qty: int\n    price: float\n\n    @field_validator(\"qty\")\n    @classmethod\n    def qty_must_be_positive(cls, v: int) -> int:\n        \"\"\"Ensure item quantity is strictly positive.\"\"\"\n        if v <= 0:\n            raise ValueError(\"qty must be positive\")\n        return v\n\n    @field_validator(\"price\")\n    @classmethod\n    def price_must_be_non_negative(cls, v: float) -> float:\n        \"\"\"Ensure item price is non-negative.\"\"\"\n        if v < 0:\n            raise ValueError(\"price must be non-negative\")\n        return v\n\n\ndef load_order_item(payload: dict[str, Any]) -> dict[str, Any]:\n    \"\"\"Validate an order item payload and return its dictionary representation.\"\"\"\n    item = OrderItem.model_validate(payload)\n    return item.model_dump()"
+}

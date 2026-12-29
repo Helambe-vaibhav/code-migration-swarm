@@ -1,0 +1,74 @@
+{
+  "repo": "legacy_analytics_pipeline",
+  "legacy_char": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "pass_rate": 100.0,
+    "runtime_ms": 70.99,
+    "details": [
+      {
+        "case": "clean_value",
+        "status": "PASS",
+        "error": null
+      },
+      {
+        "case": "normalize_drop_invalid",
+        "status": "PASS",
+        "error": null
+      },
+      {
+        "case": "compute_stats_empty",
+        "status": "PASS",
+        "error": null
+      },
+      {
+        "case": "format_summary_line",
+        "status": "PASS",
+        "error": null
+      },
+      {
+        "case": "full_pipeline",
+        "status": "PASS",
+        "error": null
+      }
+    ],
+    "import_errors": []
+  },
+  "migrated_char": {
+    "total": 5,
+    "passed": 0,
+    "failed": 5,
+    "pass_rate": 0.0,
+    "runtime_ms": 0.0,
+    "import_errors": [
+      "ingest.utils: ModuleNotFoundError: No module named 'ingest.utils'",
+      "report.utils: ModuleNotFoundError: No module named 'report.utils'",
+      "pipeline: ModuleNotFoundError: No module named 'pipeline'"
+    ],
+    "details": []
+  },
+  "dep_graph_pipeline": [
+    "ingest/utils.py",
+    "report/utils.py"
+  ],
+  "rule_hits": [
+    "replace_percent_format"
+  ],
+  "swarm_status": "FAILED",
+  "files_migrated": 0,
+  "elapsed_s": 97.09,
+  "sandbox_backend": "subprocess",
+  "dependency_changes": {
+    "added": [],
+    "removed": [],
+    "retained": [],
+    "bumped": [],
+    "updated_requirements": "# Target repo requirements (already satisfied by environment)\npydantic>=2.10.0\n",
+    "conflict_check": {
+      "ok": true,
+      "resolver": "uv",
+      "conflicts": null
+    }
+  }
+}

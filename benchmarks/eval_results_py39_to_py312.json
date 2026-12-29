@@ -1,0 +1,26 @@
+{
+  "test": "dual_env_python_39_to_312",
+  "legacy_python": "3.9.23",
+  "target_python": "3.12.11",
+  "legacy_in_39_exit": 0,
+  "legacy_in_312_exit": 1,
+  "legacy_in_312_error": "ModuleNotFoundError: No module named 'distutils'",
+  "swarm_status": "COMPLETED",
+  "elapsed_s": 26.18,
+  "migrated_in_312_exit": 0,
+  "migrated_in_312_output": "PYTHON_VERSION: 3.12.11\nALL_PY312_TESTS_PASSED",
+  "dependency_changes": {
+    "added": [],
+    "removed": [
+      "distutils"
+    ],
+    "retained": [],
+    "bumped": [],
+    "updated_requirements": "",
+    "conflict_check": {
+      "ok": true,
+      "resolver": "none",
+      "conflicts": null
+    }
+  }
+}

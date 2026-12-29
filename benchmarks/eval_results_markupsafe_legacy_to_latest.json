@@ -1,0 +1,14 @@
+{
+  "repo": "https://github.com/pallets/markupsafe",
+  "legacy_tag": "2.0.0",
+  "test_suite": "latest HEAD",
+  "mode": "compact (skip_architect=True, use_repo_tests=True)",
+  "legacy_exit": 1,
+  "legacy_summary": "41 skipped, 39 errors in 0.22s",
+  "swarm_status": "COMPLETED",
+  "files_migrated": 2,
+  "total_files": 2,
+  "elapsed_s": 45.43,
+  "migrated_exit": 1,
+  "migrated_summary": "41 skipped, 39 errors in 0.21s"
+}

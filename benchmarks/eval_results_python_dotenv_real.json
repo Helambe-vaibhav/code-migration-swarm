@@ -1,0 +1,135 @@
+{
+  "repo": "https://github.com/theskumar/python-dotenv",
+  "dep_graph": {
+    "dotenv/__init__.py": [
+      "dotenv/ipython.py",
+      "dotenv/main.py"
+    ],
+    "dotenv/__main__.py": [
+      "dotenv/cli.py"
+    ],
+    "dotenv/cli.py": [
+      "dotenv/main.py",
+      "dotenv/version.py"
+    ],
+    "dotenv/ipython.py": [
+      "dotenv/main.py"
+    ],
+    "dotenv/main.py": [
+      "dotenv/parser.py",
+      "dotenv/variables.py"
+    ],
+    "dotenv/parser.py": [],
+    "dotenv/variables.py": [],
+    "dotenv/version.py": []
+  },
+  "topo_order": [
+    "dotenv/version.py",
+    "dotenv/parser.py",
+    "dotenv/variables.py",
+    "dotenv/main.py",
+    "dotenv/cli.py",
+    "dotenv/ipython.py",
+    "dotenv/__main__.py",
+    "dotenv/__init__.py"
+  ],
+  "swarm_status": "PARTIAL_FAILURE",
+  "files_migrated": 2,
+  "total_files": 8,
+  "migrated_file_names": [
+    "dotenv/version.py",
+    "dotenv/parser.py"
+  ],
+  "elapsed_s": 200.22,
+  "checkpoint_path": "/home/user/vaibhav/AutoResume_Filling/ResumeProjects/code-migration-swarm/benchmarks/python_dotenv_checkpoint.json",
+  "official_tests_exit_code": 0,
+  "test_tail": "........................................                        [100%]\n264 passed, 2 skipped in 1.90s\n/home/user/vaibhav/AutoResume_Filling/ResumeProjects/code-migration-swarm/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:300: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the \"fixture\" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\"\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+  "failure_diagnostics": {
+    "failed_module": "dotenv/variables.py",
+    "sandbox_results": {
+      "success": false,
+      "exit_code": 1,
+      "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.11, pytest-9.2.0, pluggy-1.7.0 -- /home/user/vaibhav/AutoResume_Filling/ResumeProjects/code-migration-swarm/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /tmp/swarm_sandbox_6eb9_gaz\nplugins: asyncio-1.4.1, langsmith-0.14.14, anyio-4.15.1\nasyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 44 items\n\ntest_variables.py::TestAtom::test_cannot_instantiate_abstract_base_class PASSED [  2%]\ntest_variables.py::TestAtom::test_subclass_must_implement_resolve PASSED [  4%]\ntest_variables.py::TestAtom::test_valid_concrete_subclass_instantiates_and_resolves PASSED [  6%]\ntest_variables.py::TestLiteral::test_resolve_ignores_env PASSED          [  9%]\ntest_variables.py::TestLiteral::test_resolve_empty_string PASSED         [ 11%]\ntest_variables.py::TestLiteral::test_repr PASSED                         [ 13%]\ntest_variables.py::TestLiteral::test_equality_and_inequality PASSED      [ 15%]\ntest_variables.py::TestLiteral::test_hashable_and_usable_in_sets_and_dicts PASSED [ 18%]\ntest_variables.py::TestLiteral::test_frozen_immutability PASSED          [ 20%]\ntest_variables.py::TestLiteral::test_slots_prevent_dynamic_attributes PASSED [ 22%]\ntest_variables.py::TestVariable::test_resolve_present_value PASSED       [ 25%]\ntest_variables.py::TestVariable::test_resolve_present_empty_string_is_preserved PASSED [ 27%]\ntest_variables.py::TestVariable::test_resolve_missing_with_default PASSED [ 29%]\ntest_variables.py::TestVariable::test_resolve_missing_without_default_returns_empty_string PASSED [ 31%]\ntest_variables.py::TestVariable::test_resolve_missing_with_empty_default_returns_empty_string PASSED [ 34%]\ntest_variables.py::TestVariable::test_resolve_none_value_in_env_returns_empty_string PASSED [ 36%]\ntest_variables.py::TestVariable::test_repr PASSED                        [ 38%]\ntest_variables.py::TestVariable::test_equality_and_inequality PASSED     [ 40%]\ntest_variables.py::TestVariable::test_hashable_and_usable_in_sets_and_dicts PASSED [ 43%]\ntest_variables.py::TestVariable::test_frozen_immutability PASSED         [ 45%]\ntest_variables.py::TestVariable::test_slots_prevent_dynamic_attributes PASSED [ 47%]\ntest_variables.py::TestParseVariables::test_returns_iterator PASSED      [ 50%]\ntest_variables.py::TestParseVariables::test_parse_cases[-expected0] PASSED [ 52%]\ntest_variables.py::TestParseVariables::test_parse_cases[plain text-expected1] PASSED [ 54%]\ntest_variables.py::TestParseVariables::test_parse_cases[${FOO}-expected2] PASSED [ 56%]\ntest_variables.py::TestParseVariables::test_parse_cases[${FOO:-bar}-expected3] PASSED [ 59%]\ntest_variables.py::TestParseVariables::test_parse_cases[${FOO:-}-expected4] PASSED [ 61%]\ntest_variables.py::TestParseVariables::test_parse_cases[${}-expected5] PASSED [ 63%]\ntest_variables.py::TestParseVariables::test_parse_cases[${:-default}-expected6] PASSED [ 65%]\ntest_variables.py::TestParseVariables::test_parse_cases[${A}${B}-expected7] PASSED [ 68%]\ntest_variables.py::TestParseVariables::test_parse_cases[prefix-${A}-mid-${B:-def}-suffix-expected8] PASSED [ 70%]\ntest_variables.py::TestParseVariables::test_parse_cases[${URL:-http://localhost:8000}-expected9] PASSED [ 72%]\ntest_variables.py::TestParseVariables::test_parse_cases[${UNCLOSED-expected10] PASSED [ 75%]\ntest_variables.py::TestParseVariables::test_parse_cases[start ${UNCLOSED-expected11] PASSED [ 77%]\ntest_variables.py::TestParseVariables::test_parse_cases[${FOO:-unclosed_default-expected12] PASSED [ 79%]\ntest_variables.py::TestParseVariables::test_parse_cases[$FOO-expected13] PASSED [ 81%]\ntest_variables.py::TestParseVariables::test_parse_cases[$-expected14] PASSED [ 84%]\ntest_variables.py::TestParseVariables::test_parse_cases[}-expected15] PASSED [ 86%]\ntest_variables.py::TestParseVariables::test_parse_cases[${FOO:bar}-expected16] PASSED [ 88%]\ntest_variables.py::TestParseVariables::test_parse_cases[${FOO:bar}${BAZ}-expected17] PASSED [ 90%]\ntest_variables.py::TestParseVariables::test_parse_cases[${A:${B}}-expected18] PASSED [ 93%]\ntest_variables.py::TestParseVariables::test_parse_cases[${A:${B:c}${D:-ok}-expected19] PASSED [ 95%]\ntest_variables.py::TestParseVariables::test_parse_and_resolve_round_trip FAILED [ 97%]\ntest_variables.py::TestParseVariables::test_invalid_non_string_input_raises PASSED [100%]\n\n=================================== FAILURES ===================================\n_____________ TestParseVariables.test_parse_and_resolve_round_trip _____________\ntest_variables.py:206: in test_parse_and_resolve_round_trip\n    assert resolved == \"https://api.example.com:443///y/\"\nE   AssertionError: assert 'https://api....le.com:443///' == 'https://api.....com:443///y/'\nE     \nE     - https://api.example.com:443///y/\nE     ?                               --\nE     + https://api.example.com:443///\n=========================== short test summary info ============================\nFAILED test_variables.py::TestParseVariables::test_parse_and_resolve_round_trip\n========================= 1 failed, 43 passed in 0.11s =========================\n",
+      "stderr": "/home/user/vaibhav/AutoResume_Filling/ResumeProjects/code-migration-swarm/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:300: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the \"fixture\" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\"\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+      "tests_total": 44,
+      "tests_passed": 43,
+      "tests_failed": 1,
+      "error_summary": "test_variables.py::TestParseVariables::test_parse_and_resolve_round_trip FAILED [ 97%]\n=================================== FAILURES ===================================\nE   AssertionError: assert 'https://api....le.com:443///' == 'https://api.....com:443///y/'\nE     - https://api.example.com:443///y/\nE     ?                               --\nE     + https://api.example.com:443///\nFAILED test_variables.py::TestParseVariables::test_parse_and_resolve_round_trip",
+      "sandbox_backend": "subprocess"
+    },
+    "last_logs": [
+      {
+        "timestamp": "2026-12-29T22:00:41.479001",
+        "node": "test_synthesizer_node",
+        "message": "Synthesizing pytest test suite for 'dotenv/variables.py'",
+        "level": "INFO"
+      },
+      {
+        "timestamp": "2026-12-29T22:00:58.078205",
+        "node": "sandbox_execution_node",
+        "message": "Executing pytest suite in sandbox for 'dotenv/variables.py'",
+        "level": "INFO"
+      },
+      {
+        "timestamp": "2026-12-29T22:00:59.015274",
+        "node": "sandbox_execution_node",
+        "message": "Sandbox result: FAILED (Passed: 41, Failed: 3)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T22:00:59.016738",
+        "node": "self_healer_node",
+        "message": "Self-healing 'dotenv/variables.py' (Attempt 1/2)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T22:01:17.690614",
+        "node": "sandbox_execution_node",
+        "message": "Executing pytest suite in sandbox for 'dotenv/variables.py'",
+        "level": "INFO"
+      },
+      {
+        "timestamp": "2026-12-29T22:01:18.648432",
+        "node": "sandbox_execution_node",
+        "message": "Sandbox result: FAILED (Passed: 41, Failed: 3)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T22:01:18.649889",
+        "node": "self_healer_node",
+        "message": "Self-healing 'dotenv/variables.py' (Attempt 2/2)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T22:01:38.282247",
+        "node": "sandbox_execution_node",
+        "message": "Executing pytest suite in sandbox for 'dotenv/variables.py'",
+        "level": "INFO"
+      },
+      {
+        "timestamp": "2026-12-29T22:01:39.219755",
+        "node": "sandbox_execution_node",
+        "message": "Sandbox result: FAILED (Passed: 43, Failed: 1)",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T22:01:39.221037",
+        "node": "human_review_node",
+        "message": "Persisted failure #1 for 'dotenv/variables.py' in checkpoint.",
+        "level": "WARNING"
+      },
+      {
+        "timestamp": "2026-12-29T22:01:39.221046",
+        "node": "human_review_node",
+        "message": "Human review requested for 'dotenv/variables.py' after exceeding retry limit",
+        "level": "CAUTION"
+      },
+      {
+        "timestamp": "2026-12-29T22:01:39.275888",
+        "node": "pr_generator_node",
+        "message": "Generating Pull Request summary for 2/8 migrated files (status=PARTIAL_FAILURE)",
+        "level": "WARNING"
+      }
+    ]
+  }
+}

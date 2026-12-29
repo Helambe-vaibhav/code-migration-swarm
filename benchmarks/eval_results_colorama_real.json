@@ -1,0 +1,23 @@
+{
+  "repo": "https://github.com/tartley/colorama",
+  "original_branch": "master",
+  "original_sha": "841634e",
+  "new_branch": "migration/colorama-modern-py312",
+  "new_commit_sha": "2d65dd4",
+  "tag": "migrated-v1.0",
+  "files_written": [
+    "colorama/ansi.py",
+    "colorama/win32.py",
+    "colorama/initialise.py",
+    "colorama/winterm.py",
+    "colorama/__init__.py",
+    "colorama/ansitowin32.py",
+    "MIGRATION_SUMMARY.md"
+  ],
+  "diff_stat": "MIGRATION_SUMMARY.md    |  68 +++++++++++++++++\n colorama/ansi.py        | 173 +++++++++++++++++++++++++------------------\n colorama/ansitowin32.py | 190 +++++++++++++++++++++++++-----------------------\n colorama/initialise.py  |  76 ++++++++++++++-----\n colorama/win32.py       | 172 ++++++++++++++++++++++++++-----------------\n colorama/winterm.py     | 158 +++++++++++++++++++++++++---------------\n 6 files changed, 532 insertions(+), 305 deletions(-)",
+  "swarm_status": "COMPLETED",
+  "files_migrated": 6,
+  "elapsed_s": 101.43,
+  "official_tests_exit": 0,
+  "official_tests_summary": "38 passed, 14 skipped in 0.08s"
+}

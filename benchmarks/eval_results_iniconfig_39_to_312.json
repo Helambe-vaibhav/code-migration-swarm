@@ -1,0 +1,17 @@
+{
+  "repo": "https://github.com/pytest-dev/iniconfig",
+  "legacy_tag": "v1.1.1",
+  "legacy_python": "3.9.23",
+  "target_python": "3.12.11",
+  "legacy_39_own_exit": 2,
+  "legacy_39_own_summary": "1 error in 0.14s",
+  "legacy_312_latest_exit": 2,
+  "legacy_312_latest_summary": "  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))",
+  "swarm_status": "COMPLETED",
+  "files_migrated": 1,
+  "elapsed_s": 34.58,
+  "migrated_312_own_exit": 2,
+  "migrated_312_own_summary": "  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))",
+  "migrated_312_latest_exit": 2,
+  "migrated_312_latest_summary": "  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))"
+}

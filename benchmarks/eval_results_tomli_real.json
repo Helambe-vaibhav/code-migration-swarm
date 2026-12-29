@@ -1,0 +1,39 @@
+{
+  "repo": "https://github.com/hukkin/tomli",
+  "dep_graph": {
+    "tomli/__init__.py": [
+      "tomli/_parser.py"
+    ],
+    "tomli/_parser.py": [
+      "tomli/_re.py",
+      "tomli/_types.py"
+    ],
+    "tomli/_re.py": [
+      "tomli/_types.py"
+    ],
+    "tomli/_types.py": []
+  },
+  "topo_order": [
+    "tomli/_types.py",
+    "tomli/_re.py",
+    "tomli/_parser.py",
+    "tomli/__init__.py"
+  ],
+  "swarm_status": "PARTIAL_FAILURE",
+  "files_migrated": 3,
+  "total_files": 4,
+  "elapsed_s": 338.98,
+  "dependency_changes": {
+    "added": [],
+    "removed": [],
+    "retained": [],
+    "bumped": [],
+    "updated_requirements": "",
+    "conflict_check": {
+      "ok": true,
+      "resolver": "none",
+      "conflicts": null
+    }
+  },
+  "official_tests_exit_code": 0
+}

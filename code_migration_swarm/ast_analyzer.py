@@ -6,9 +6,8 @@ Computes topological dependency ordering for safe module migration sequencing.
 """
 
 import ast
-import os
 from pathlib import Path
-from typing import Dict, List, Set, Any
+from typing import Dict, List, Set
 from graphlib import TopologicalSorter, CycleError
 
 from .state import ASTAnalysisResult, ASTClassInfo, ASTFunctionInfo
@@ -34,17 +33,96 @@ class CodeASTAnalyzer:
         self.project_root = Path(project_root).resolve()
 
     def discover_python_files(self) -> List[Path]:
-        """Finds all non-hidden python files excluding tests/venv."""
+        """Finds all non-hidden python files excluding tests/venv (relative to project root)."""
         files = []
         for p in self.project_root.rglob("*.py"):
-            parts = p.parts
-            if any(part.startswith(".") or part in ("venv", ".venv", "__pycache__", "build", "dist") for part in parts):
+            rel_parts = p.relative_to(self.project_root).parts
+            if any(part.startswith(".") or part in ("venv", ".venv", "__pycache__", "build", "dist") for part in rel_parts):
                 continue
             files.append(p)
         return sorted(files)
 
+    def _build_module_index(self, py_files: List[Path]):
+        """
+        Builds exact dotted-module -> relative POSIX path map and
+        unambiguous stem -> relative path map for package-aware resolution.
+        """
+        module_to_rel: Dict[str, str] = {}
+        stem_counts: Dict[str, List[str]] = {}
+        rel_set: Set[str] = set()
+
+        for f in py_files:
+            rel_posix = f.relative_to(self.project_root).as_posix()
+            rel_set.add(rel_posix)
+            if f.name == "__init__.py":
+                pkg_parts = f.relative_to(self.project_root).parts[:-1]
+                if pkg_parts:
+                    module_to_rel[".".join(pkg_parts)] = rel_posix
+            else:
+                mod_parts = list(f.relative_to(self.project_root).with_suffix("").parts)
+                module_to_rel[".".join(mod_parts)] = rel_posix
+                stem_counts.setdefault(f.stem, []).append(rel_posix)
+
+        unique_stem_to_rel = {stem: paths[0] for stem, paths in stem_counts.items() if len(paths) == 1}
+        return module_to_rel, unique_stem_to_rel, rel_set
+
+    def _resolve_import_target(
+        self,
+        importing_file: Path,
+        module_name: str,
+        level: int,
+        module_to_rel: Dict[str, str],
+        unique_stem_to_rel: Dict[str, str],
+        imported_names: List[str],
+    ) -> List[str]:
+        """Resolve an import or ImportFrom statement to exact relative file paths."""
+        resolved: List[str] = []
+        rel_dir_parts = list(importing_file.relative_to(self.project_root).parent.parts)
+
+        if level > 0:
+            # Relative import (e.g., from .utils import x -> level=1, from ..core.db import y -> level=2)
+            up = level - 1
+            if up > len(rel_dir_parts):
+                return resolved
+            base_parts = rel_dir_parts[: len(rel_dir_parts) - up] if up > 0 else list(rel_dir_parts)
+            target_base = ".".join(base_parts + (module_name.split(".") if module_name else []))
+            if target_base and target_base in module_to_rel:
+                resolved.append(module_to_rel[target_base])
+            for name in imported_names:
+                sub = f"{target_base}.{name}" if target_base else name
+                if sub in module_to_rel:
+                    resolved.append(module_to_rel[sub])
+            return resolved
+
+        if not module_name:
+            return resolved
+
+        # 1. Exact dotted module match (e.g., pkg_a.utils)
+        if module_name in module_to_rel:
+            resolved.append(module_to_rel[module_name])
+        # 2. Submodule import via `from pkg_a import utils`
+        for name in imported_names:
+            sub = f"{module_name}.{name}"
+            if sub in module_to_rel:
+                resolved.append(module_to_rel[sub])
+        # 3. Walk parent prefixes (e.g., `from pkg_a.utils import helper` when module is pkg_a.utils)
+        if not resolved:
+            parts = module_name.split(".")
+            for i in range(len(parts) - 1, 0, -1):
+                prefix = ".".join(parts[:i])
+                if prefix in module_to_rel:
+                    resolved.append(module_to_rel[prefix])
+                    break
+        # 4. Unambiguous bare-stem fallback (ONLY if unique in repo)
+        if not resolved:
+            base_mod = module_name.split(".")[0]
+            if base_mod in unique_stem_to_rel:
+                resolved.append(unique_stem_to_rel[base_mod])
+
+        return resolved
+
     def analyze_file(self, file_path: Path) -> ASTAnalysisResult:
-        rel_path = str(file_path.relative_to(self.project_root))
+        rel_path = file_path.relative_to(self.project_root).as_posix()
         try:
             content = file_path.read_text(encoding="utf-8")
             tree = ast.parse(content, filename=str(file_path))
@@ -61,7 +139,8 @@ class CodeASTAnalyzer:
         deprecated: List[str] = []
         complexity = 1
 
-        all_known_modules = {p.stem for p in self.discover_python_files()}
+        py_files = self.discover_python_files()
+        module_to_rel, unique_stem_to_rel, _ = self._build_module_index(py_files)
 
         for node in ast.walk(tree):
             # Complexity increment
@@ -72,20 +151,26 @@ class CodeASTAnalyzer:
             if isinstance(node, ast.Import):
                 for alias in node.names:
                     imports.append(alias.name)
-                    base_mod = alias.name.split(".")[0]
-                    if base_mod in all_known_modules:
-                        internal_deps.append(base_mod)
+                    for target_rel in self._resolve_import_target(
+                        file_path, alias.name, 0, module_to_rel, unique_stem_to_rel, []
+                    ):
+                        if target_rel != rel_path:
+                            internal_deps.append(target_rel)
                     if alias.name in ("urllib2", "requests"):
                         deprecated.append(self.DEPRECATED_PATTERNS.get(alias.name, alias.name))
 
             elif isinstance(node, ast.ImportFrom):
-                if node.module:
-                    imports.append(node.module)
-                    base_mod = node.module.split(".")[0]
-                    if base_mod in all_known_modules:
-                        internal_deps.append(base_mod)
-                    if node.module in ("urllib2", "requests"):
-                        deprecated.append(self.DEPRECATED_PATTERNS.get(node.module, node.module))
+                mod_name = node.module or ""
+                if mod_name:
+                    imports.append(mod_name)
+                imported_names = [a.name for a in node.names if a.name != "*"]
+                for target_rel in self._resolve_import_target(
+                    file_path, mod_name, node.level, module_to_rel, unique_stem_to_rel, imported_names
+                ):
+                    if target_rel != rel_path:
+                        internal_deps.append(target_rel)
+                if mod_name in ("urllib2", "requests"):
+                    deprecated.append(self.DEPRECATED_PATTERNS.get(mod_name, mod_name))
 
             # Classes
             elif isinstance(node, ast.ClassDef):
@@ -138,19 +223,16 @@ class CodeASTAnalyzer:
 
     def build_dependency_graph(self) -> Dict[str, List[str]]:
         """
-        Maps relative file paths to list of relative file paths they depend on.
+        Maps relative POSIX file paths to exact relative paths they depend on.
         """
         py_files = self.discover_python_files()
-        stem_to_rel = {f.stem: str(f.relative_to(self.project_root)) for f in py_files}
+        _, _, rel_set = self._build_module_index(py_files)
         graph: Dict[str, List[str]] = {}
 
         for f in py_files:
-            rel = str(f.relative_to(self.project_root))
+            rel = f.relative_to(self.project_root).as_posix()
             analysis = self.analyze_file(f)
-            deps = []
-            for dep_stem in analysis.internal_dependencies:
-                if dep_stem in stem_to_rel and stem_to_rel[dep_stem] != rel:
-                    deps.append(stem_to_rel[dep_stem])
+            deps = [dep for dep in analysis.internal_dependencies if dep in rel_set and dep != rel]
             graph[rel] = sorted(list(set(deps)))
 
         return graph
