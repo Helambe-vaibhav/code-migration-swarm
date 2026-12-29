@@ -253,3 +253,53 @@ class CodeASTAnalyzer:
         except CycleError:
             # Fallback to depth/complexity order if circular imports exist
             return sorted(list(graph.keys()), key=lambda k: len(graph[k]))
+
+
+def extract_public_signatures(source_code: str) -> str:
+    """Extract compact AST class/function signatures (no bodies) to avoid O(N^2) prompt bloat."""
+    try:
+        tree = ast.parse(source_code)
+    except SyntaxError:
+        return "\n".join(source_code.splitlines()[:20])
+
+    lines: List[str] = []
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef):
+            bases = f"({', '.join(ast.unparse(b) for b in node.bases)})" if node.bases else ""
+            lines.append(f"class {node.name}{bases}:")
+            body_added = False
+            for item in node.body:
+                if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name):
+                    lines.append(f"    {ast.unparse(item)}")
+                    body_added = True
+                elif isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    prefix = "async def" if isinstance(item, ast.AsyncFunctionDef) else "def"
+                    ret = f" -> {ast.unparse(item.returns)}" if item.returns else ""
+                    lines.append(f"    {prefix} {item.name}({ast.unparse(item.args)}){ret}: ...")
+                    body_added = True
+            if not body_added:
+                lines.append("    ...")
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            prefix = "async def" if isinstance(node, ast.AsyncFunctionDef) else "def"
+            ret = f" -> {ast.unparse(node.returns)}" if node.returns else ""
+            lines.append(f"{prefix} {node.name}({ast.unparse(node.args)}){ret}: ...")
+    return "\n".join(lines) if lines else "# (no public classes or functions)"
+
+
+def is_pure_reexport_init(file_path: str, source_code: str) -> bool:
+    """True if __init__.py contains only imports, docstrings, and metadata constants."""
+    if Path(file_path).name != "__init__.py":
+        return False
+    try:
+        tree = ast.parse(source_code)
+    except SyntaxError:
+        return False
+    for node in tree.body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            continue
+        if isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) for t in node.targets):
+            continue
+        return False
+    return True

@@ -74,3 +74,55 @@ def is_valid_python(code: str) -> bool:
 
 def reassemble_chunks(chunk_codes: List[str]) -> str:
     return "\n\n".join(c.rstrip() for c in chunk_codes if c.strip()) + "\n"
+
+
+def transpile_file_in_chunks(
+    transpiler,
+    file_path: str,
+    source_code: str,
+    plan: str,
+    ast_info: Dict,
+    dep_context: str,
+    relevant_pkgs: List[str],
+    rules_context: str,
+    max_chunk_lines: int = 350,
+    log_fn=None,
+) -> str:
+    """Transpiles a large Python module chunk-by-chunk with per-chunk syntax fallback."""
+    chunks = split_module_into_chunks(source_code, max_chunk_lines=max_chunk_lines)
+    if log_fn:
+        log_fn(f"Large file '{file_path}' ({len(source_code.splitlines())} lines) — chunked into {len(chunks)} AST blocks.")
+
+    header_ctx = chunks[0]["code"] if chunks and chunks[0]["kind"] == "header" else ""
+    parts: List[str] = []
+    for idx, chunk in enumerate(chunks, 1):
+        if chunk["kind"] == "header":
+            parts.append(chunk["code"])
+            continue
+        chunk_plan = (
+            f"{plan}\n\nIMPORTANT: This is chunk {idx}/{len(chunks)} of '{file_path}'. "
+            "Output ONLY the migrated code for this chunk (do NOT repeat module imports)."
+        )
+        chunk_dep_ctx = (
+            f"{dep_context}\n\n### Current File Header\n```python\n{header_ctx}\n```"
+            if header_ctx
+            else dep_context
+        )
+        out = transpiler.transpile(
+            f"{file_path}#chunk{idx}",
+            chunk["code"],
+            chunk_plan,
+            ast_info,
+            dependency_context=chunk_dep_ctx,
+            installed_packages=relevant_pkgs,
+            upgrade_rules_context=rules_context,
+        )
+        if out and is_valid_python(out):
+            parts.append(out)
+        else:
+            if log_fn:
+                log_fn(f"Chunk {idx}/{len(chunks)} of '{file_path}' failed AST check — keeping legacy chunk.", "WARNING")
+            parts.append(chunk["code"])
+
+    migrated = reassemble_chunks(parts)
+    return migrated if is_valid_python(migrated) else source_code

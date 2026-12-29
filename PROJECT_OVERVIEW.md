@@ -49,14 +49,15 @@ flowchart TD
 
 | Component | File | Role |
 |---|---|---|
-| **Graph Orchestrator** | `code_migration_swarm/graph.py` | Compiles the LangGraph `StateGraph`, manages routing, retries, pure `__init__.py` preservation, chunking, circular-import sibling seeding, compact token-saving mode, checkpointing, and final whole-repo verification. |
+| **Graph Orchestrator** | `code_migration_swarm/graph.py` | Thin LangGraph `StateGraph` orchestrator (`330` lines, down from `729`) wiring 9 nodes, cyclic retries, 4 conditional routers, `MemorySaver` + HITL interrupts, and final whole-repo verification. |
+| **Configuration** | `code_migration_swarm/config.py` | Single typed `SwarmConfig` dataclass consolidating all graph/runtime options (backward-compatible with kwargs). |
 | **State Schema** | `code_migration_swarm/state.py` | `TypedDict` and Pydantic models shared across all graph nodes (`MigrationState`, `ASTAnalysisResult`, `SandboxExecutionResult`). |
-| **AST Analyzer** | `code_migration_swarm/ast_analyzer.py` | Discovers `.py` files (relative to root), resolves dotted & relative imports without stem collisions, detects legacy anti-patterns, computes cyclomatic complexity, and sorts topologically. |
-| **Large-File Chunker** | `code_migration_swarm/chunker.py` | Splits files `> 600` lines into `<= 350`-line AST blocks (header + classes/functions), validates each chunk with `ast.parse()`, and falls back per-chunk on failure. |
+| **AST Analyzer** | `code_migration_swarm/ast_analyzer.py` | Discovers `.py` files (relative to root), resolves dotted & relative imports without stem collisions, detects legacy anti-patterns, computes cyclomatic complexity, sorts topologically, extracts compact public signatures (`extract_public_signatures`), and detects pure re-export `__init__.py` files (`is_pure_reexport_init`). |
+| **Large-File Chunker** | `code_migration_swarm/chunker.py` | Splits files `> 600` lines into `<= 350`-line AST blocks, runs `transpile_file_in_chunks()` with `ast.parse()` validation, and falls back per-chunk on failure. |
 | **LLM Client** | `code_migration_swarm/llm_client.py` | Unified interface supporting **Google Antigravity CLI (`agy -p` via `stdin`)**, **OpenAI API**, and a deterministic **`MockClient`**. (Local Ollama was removed due to 4 GB VRAM timeouts.) |
 | **5 Agents** | `code_migration_swarm/agents/` | `architect.py` (blueprint), `transpiler.py` (modernize while preserving contracts & lazy imports), `test_synthesizer.py` (dotted-path pytest generation), `self_healer.py` (closed-loop traceback repair), `reviewer.py` (unified diffs & PR summary). |
 | **Execution Sandbox** | `code_migration_swarm/sandbox.py` | Compiles & tests migrated code in **hardened Docker** (`--network=none`, `--read-only`, memory/CPU/PID limits) or **sanitized subprocess** (strips `*_KEY`, `*_TOKEN`, `*_SECRET`, `*_PASSWORD`, `AWS_*`, etc.), preserves pytest `E   ` exception lines, and runs `--test-cmd`. |
-| **Dual Env Manager** | `code_migration_swarm/env_manager.py` | Creates isolated `legacy_venv` and `target_venv` (via `uv` or stdlib `venv`) so target Python/library versions never mix with the orchestrator's `.venv`. |
+| **Dual Env Manager** | `code_migration_swarm/env_manager.py` | Creates isolated `legacy_venv` and `target_venv` (via `uv` or stdlib `venv`) so target Python/library versions never mix with the orchestrator's `.venv`, plus `discover_installed_packages()` and `filter_relevant_packages()`. |
 | **Upgrade Rules Engine** | `code_migration_swarm/upgrade_rules.py` | Library-agnostic JSON/YAML rule loader (`renamed_import`, `renamed_call`, `renamed_keyword`, `deprecated_pattern`) for any Python package (Hugging Face, Pydantic, PyTorch, internal SDKs, etc.). |
 | **Dependency Updater** | `code_migration_swarm/dependency_updater.py` | Diffs third-party imports before vs after migration, maps common import names to PyPI names, updates/comments `requirements.txt`, bumps `target_versions`, and runs dry-run transitive conflict checks (`uv pip compile` / `pip install --dry-run`). |
 | **Checkpoint Store** | `code_migration_swarm/checkpoint_store.py` | Disk-persisted JSON checkpoint (`.migration_checkpoint.json`) saved after every file for stop/resume and forced clean reset from legacy after repeated failures. |
@@ -112,3 +113,11 @@ In production engineering teams, automated migrations almost always follow a **h
 3. **Hard CI gates before merge** — real repo test suites, `mypy`/`pyright`, `ruff`, lockfile conflict resolution (`uv` / `poetry`), container sandboxing (Docker / Firecracker / gVisor), and human code review on small PRs.
 
 See [`MIGRATION_EVALUATION_REPORT.md`](MIGRATION_EVALUATION_REPORT.md) for our complete empirical evaluation tables and all 21 real issues found and resolved.
+
+---
+
+## 7. Refactor Status & Code Health
+
+- **Active Python files:** `32` (**`0` unused imports**, zero dead modules, zero stale Ollama defaults).
+- **Orchestrator size:** `graph.py` refactored from `729` → **`330` lines** (`-55%`).
+- **Automated tests:** **`26 / 26` passing** (`pytest -v tests/`).

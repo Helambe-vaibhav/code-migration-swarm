@@ -8,11 +8,13 @@ Creates and manages separate `legacy` and `target` virtual environments
 between the orchestrator, legacy codebase, and modernized target codebase.
 """
 
+import ast
 import json
 import shutil
 import subprocess
 import sys
 import tempfile
+from importlib.metadata import distributions
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -183,3 +185,36 @@ class DualEnvironmentManager:
 
     def __exit__(self, exc_type, exc, tb) -> None:
         self.cleanup()
+
+
+COMMON_TARGET_PACKAGES = {
+    "pydantic", "httpx", "sqlalchemy", "fastapi",
+    "aiofiles", "aiosqlite", "asyncpg", "aiohttp", "pytest",
+}
+
+
+def discover_installed_packages() -> List[str]:
+    """Dynamically lists installed packages in the active Python environment."""
+    names = set()
+    for dist in distributions():
+        name = (dist.metadata.get("Name") or "").strip().lower()
+        if name:
+            names.add(name)
+    return sorted(names)
+
+
+def filter_relevant_packages(source_code: str, installed_packages: List[str]) -> List[str]:
+    """Trim installed package list to only imports used by this file + common async targets."""
+    imported = set()
+    try:
+        tree = ast.parse(source_code)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    imported.add(alias.name.split(".")[0].lower().replace("_", "-"))
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                imported.add(node.module.split(".")[0].lower().replace("_", "-"))
+    except SyntaxError:
+        pass
+    keep = imported | COMMON_TARGET_PACKAGES
+    return [pkg for pkg in installed_packages if pkg.replace("_", "-") in keep]
