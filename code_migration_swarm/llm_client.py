@@ -44,30 +44,50 @@ class AgyClient(LLMClient):
             "IMPORTANT: Do NOT call any tools, do NOT read or edit any files. "
             "Respond directly with the requested output only."
         )
-        cmd = [
-            self.agy_bin,
-            "-p",
-            "Follow the prompt provided on standard input and respond with the requested output only.",
-            "--disable-slash-commands",
-            "--print-timeout",
-            f"{self.timeout}s",
-            "--effort",
-            self.effort,
-        ]
-        if self.model:
-            cmd.extend(["--model", self.model])
+        prompt_bytes = len(combined_prompt.encode("utf-8"))
+        tmp_prompt_path = None
+        try:
+            if prompt_bytes < 100_000:
+                prompt_arg = combined_prompt
+            else:
+                import tempfile
+                with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as tmp:
+                    tmp.write(combined_prompt)
+                    tmp_prompt_path = tmp.name
+                prompt_arg = (
+                    f"Read the complete prompt saved at {tmp_prompt_path} and respond "
+                    "directly with the requested output only."
+                )
 
-        proc = subprocess.run(
-            cmd,
-            input=combined_prompt,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            timeout=self.timeout + 15,
-        )
-        if proc.returncode != 0:
-            raise RuntimeError(f"agy failed (exit {proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}")
-        return proc.stdout.strip()
+            cmd = [
+                self.agy_bin,
+                "-p",
+                prompt_arg,
+                "--disable-slash-commands",
+                "--print-timeout",
+                f"{self.timeout}s",
+                "--effort",
+                self.effort,
+            ]
+            if self.model:
+                cmd.extend(["--model", self.model])
+
+            proc = subprocess.run(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=self.timeout + 15,
+            )
+            if proc.returncode != 0:
+                raise RuntimeError(f"agy failed (exit {proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}")
+            return proc.stdout.strip()
+        finally:
+            if tmp_prompt_path:
+                try:
+                    os.unlink(tmp_prompt_path)
+                except OSError:
+                    pass
 
 
 class OpenAIClient(LLMClient):

@@ -3,10 +3,10 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-StateGraph-purple.svg)](https://github.com/langchain-ai/langgraph)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-teal.svg)](https://fastapi.tiangolo.com/)
-[![Tests](https://img.shields.io/badge/tests-26%20passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-30%20passing-brightgreen.svg)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A cyclic **LangGraph** multi-agent pipeline for **Python-to-Python modernization** with package-aware AST dependency ordering, test-driven self-healing, persistent checkpoint/resume, isolated dual virtual environments, library-agnostic upgrade rules, dependency conflict checking, and safe git branch versioning.
+A **hybrid deterministic-first, stateful multi-agent LangGraph workflow** for **Python-to-Python modernization**—combining `ruff` (`UP,FURB,SIM,F401`), package-aware AST dependency ordering, auto-extracted deprecation rules, isolated dual virtual environments, and a bounded LLM self-healing loop (escalating only files that actually fail in the target environment).
 
 - **Full architecture & industry comparison:** [`PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md)
 - **Empirical benchmarks & all 21 resolved issues:** [`MIGRATION_EVALUATION_REPORT.md`](MIGRATION_EVALUATION_REPORT.md)
@@ -16,7 +16,9 @@ A cyclic **LangGraph** multi-agent pipeline for **Python-to-Python modernization
 ## Features
 
 - **Package-aware AST dependency graph:** resolves dotted and relative imports without cross-package stem collisions, detects legacy anti-patterns (`urllib2`, `requests`, `time.sleep`, raw SQL `%`, bare `except:`, missing type hints), and sorts leaf-first via `graphlib.TopologicalSorter`.
-- **Token-efficient compact mode:** sends only direct-dependency AST signatures (no bodies), trims the installed-package list, skips unnecessary pure re-export `__init__.py` rewrites, and supports `--skip-architect` + `--use-repo-tests`.
+- **Hybrid deterministic-first gate (`--deterministic-first`):** runs `ruff check --select UP,FURB,SIM,F401 --target-version py312 --fix` + upgrade-rule scan + target-env sandbox check first; clean files skip the LLM completely (**`0` transpiler tokens**), and only failing or rule-matched files escalate to `TranspilerAgent` + `SelfHealerAgent`.
+- **Token-efficient compact mode:** sends only direct-dependency AST signatures (no bodies), trims the installed-package list, skips unnecessary pure re-export `__init__.py` rewrites, preserves lazy (function-local) imports, and supports `--skip-architect` + `--use-repo-tests`.
+- **Auto rule generation:** `extract_rules_from_warnings()` turns `-W default` pytest warnings/errors into rules at zero tokens, and `generate_rules_from_changelog()` converts release notes / `CHANGELOG.md` into a validated `UpgradeProfile` JSON.
 - **Large-file AST chunking:** automatically splits modules `> 600` lines into `<= 350`-line AST blocks (`chunker.py`) with per-chunk syntax validation and safe fallback.
 - **Persistent stop & resume:** saves progress to `.migration_checkpoint.json` after every file (`--resume`) and forces a clean re-migration from legacy source after repeated failures.
 - **Dual isolated virtual environments:** manages separate `legacy` and `target` venvs via `uv` or stdlib `venv` (`--legacy-python`, `--target-python`), preventing version/package leakage.
@@ -31,7 +33,9 @@ A cyclic **LangGraph** multi-agent pipeline for **Python-to-Python modernization
 
 | Suite | Files | Status | Test Result |
 |---|---:|---|---|
-| Internal unit tests (`pytest tests/`) | — | PASS | `26 / 26` passing |
+| Internal unit tests (`pytest tests/`) | — | PASS | `30 / 30` passing |
+| [`pytest-dev/pluggy`](https://github.com/pytest-dev/pluggy) *(hybrid gate)* | `13 / 13` | `COMPLETED` (`26.5s`, git tag) | `229 passed` (`100%`, `13/13` skipped LLM — `0` transpiler tokens) |
+| Mixed repo *(Py3.9+pydantic v1 → Py3.12+v2)* | `4 / 4` | `COMPLETED` (`35.7s`, git tag) | `helpers.py` & `legacy_typing.py` skipped (`0` tokens, `ruff -1` line); `compat.py` escalated & fixed |
 | 4 internal benchmarks (`payment`, `inventory`, `pricing`, `scheduler`) | `12 / 12` | `COMPLETED` | `25 / 25` (`100%`), `0` retries, `0` anti-patterns |
 | [`hukkin/tomli-w`](https://github.com/hukkin/tomli-w) | `2 / 2` | `COMPLETED` (`33.7s` git) | `269 passed, 2 xfailed` (`100%`, `0.34s` vs `0.39s`) |
 | [`hukkin/tomli`](https://github.com/hukkin/tomli) | `4 / 4` | `COMPLETED` (`256.5s`) | `16 passed, 1 skipped, 1 failed` (`94.1%`) |
@@ -86,6 +90,7 @@ Compact token-saving mode, real repo tests, dependency conflict check, isolated 
 python cli.py \
   --target /path/to/repo \
   --provider agy \
+  --deterministic-first \
   --skip-architect \
   --use-repo-tests \
   --test-cmd "pytest -q tests" \
@@ -119,6 +124,7 @@ python cli.py \
 | `--target-python` | `None` | Isolated target Python version (e.g., `3.12`) |
 | `--git-branch` | `None` | Save migrated output to a new git branch & commit |
 | `--git-tag` | `None` | Optional annotated git tag for the migrated commit |
+| `--deterministic-first` | `False` | Run `ruff` + upgrade rules + target-env gate first; skip LLM on passing files |
 
 ### 4. Writing Custom Upgrade Rules (`rules.json`)
 
@@ -215,7 +221,7 @@ code-migration-swarm/
 │       └── reviewer.py                # Unified diff & PR summary generator
 ├── benchmarks/                        # 5 benchmark repos, golden tests & saved eval JSONs
 ├── static/                            # Web dashboard UI (HTML/CSS/JS)
-└── tests/                             # 26 unit & integration tests
+└── tests/                             # 30 unit & integration tests
 ```
 
 ---

@@ -163,3 +163,85 @@ def format_rules_for_prompt(
 
     return "\n".join(lines)
 
+
+def extract_rules_from_warnings(output_text: str, package: str = "", name: str = "auto_warnings_profile") -> UpgradeProfile:
+    """
+    Deterministically parses Python/pytest `-W default` output to auto-capture
+    DeprecationWarning, FutureWarning, and ImportError/ModuleNotFoundError lines
+    into reusable UpgradeRules (0 LLM tokens).
+    """
+    rules: List[UpgradeRule] = []
+    seen = set()
+
+    # Pattern 1: "`old` (method|function|argument|...)? is deprecated; use `new`"
+    dep_re = re.compile(
+        r"`([A-Za-z_][A-Za-z0-9_.]*)`(?:\s+(?:method|function|argument|parameter|class|attribute|property|option|field|config))?\s+(?:is|has been)\s+deprecated[^.\n]*?(?:use|replaced by|prefer)\s+`?([A-Za-z_][A-Za-z0-9_.]*)`?",
+        re.IGNORECASE,
+    )
+    # Pattern 2: "cannot import name 'X' from 'mod'"
+    imp_re = re.compile(r"cannot import name ['\"]([^'\"]+)['\"] from ['\"]([^'\"]+)['\"]")
+    # Pattern 3: "No module named 'mod'"
+    mod_re = re.compile(r"No module named ['\"]([^'\"]+)['\"]")
+
+    for line in output_text.splitlines():
+        m = dep_re.search(line)
+        if m:
+            old, new = m.group(1), m.group(2)
+            key = ("dep", old, new)
+            if key not in seen and old != new:
+                seen.add(key)
+                kind = "renamed_import" if "." in old else "renamed_call"
+                rules.append(UpgradeRule(id=f"warn_{len(rules)+1}", kind=kind, package=package, old=old, new=new, note=line.strip()[:160]))
+            continue
+
+        m = imp_re.search(line)
+        if m:
+            sym, mod = m.group(1), m.group(2)
+            old = f"{mod}.{sym}"
+            key = ("imp", old)
+            if key not in seen:
+                seen.add(key)
+                rules.append(UpgradeRule(id=f"imp_{len(rules)+1}", kind="renamed_import", package=package or mod.split(".")[0], old=old, new="<replace-per-release-notes>", note=line.strip()[:160]))
+            continue
+
+        m = mod_re.search(line)
+        if m:
+            mod = m.group(1)
+            key = ("mod", mod)
+            if key not in seen:
+                seen.add(key)
+                rules.append(UpgradeRule(id=f"mod_{len(rules)+1}", kind="renamed_import", package=package or mod.split(".")[0], old=mod, new="<install-or-stdlib-alternative>", note=line.strip()[:160]))
+
+    return UpgradeProfile(name=name, description="Auto-captured from runtime warnings/errors", rules=rules)
+
+
+def generate_rules_from_changelog(
+    changelog_text: str,
+    llm,
+    package: str = "",
+    target_version: str = "",
+    name: str = "changelog_upgrade",
+) -> UpgradeProfile:
+    """
+    Uses an LLM once to convert release notes / CHANGELOG.md text into a validated
+    UpgradeProfile JSON that can be reviewed and reused across many repositories.
+    """
+    sys_prompt = (
+        "You convert library release notes / CHANGELOG text into a strict JSON object matching:\n"
+        '{"name": str, "description": str, "target_versions": {pkg: spec}, "rules": '
+        '[{"id": str, "kind": "renamed_import"|"renamed_call"|"renamed_keyword"|"deprecated_pattern", '
+        '"package": str, "old": str, "new": str, "note": str}]}\n'
+        "Return ONLY valid JSON inside a single ```json ... ``` block. Do not invent changes not in the text."
+    )
+    user_prompt = (
+        f"Profile Name: {name}\n"
+        f"Package: {package or 'auto'}\n"
+        f"Target Version: {target_version or 'unspecified'}\n\n"
+        f"Release Notes / Changelog:\n{changelog_text}"
+    )
+    raw = llm.invoke(sys_prompt, user_prompt, temperature=0.0)
+    match = re.search(r"```(?:json)?\s*(.*?)```", raw, re.DOTALL)
+    payload_text = match.group(1).strip() if match else raw.strip()
+    data = json.loads(payload_text)
+    return UpgradeProfile.model_validate(data)
+

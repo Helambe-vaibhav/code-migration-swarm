@@ -58,6 +58,7 @@ def run_cli():
     parser.add_argument("--target-python", type=str, default=None, help="Optional isolated Python version for target migrated env (e.g. '3.12')")
     parser.add_argument("--git-branch", type=str, default=None, help="Save migrated code onto a new git branch and commit it")
     parser.add_argument("--git-tag", type=str, default=None, help="Optional git tag name for the migrated version")
+    parser.add_argument("--deterministic-first", action="store_true", help="Run ruff + target-env check first and skip LLM on files that already pass (0 tokens)")
     args = parser.parse_args()
 
     print_banner()
@@ -102,6 +103,7 @@ def run_cli():
             use_repo_tests=args.use_repo_tests,
             target_env=target_env,
             test_cmd=args.test_cmd,
+            deterministic_first=args.deterministic_first,
         )
         graph = builder.build(with_checkpointer=True)
 

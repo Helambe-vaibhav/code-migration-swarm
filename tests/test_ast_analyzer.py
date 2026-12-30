@@ -77,3 +77,20 @@ def test_package_aware_duplicate_stems_and_relative_imports(tmp_path: Path):
     order = analyzer.get_migration_order()
     assert order.index("pkg_a/utils.py") < order.index("pkg_a/service.py")
     assert order.index("pkg_b/utils.py") < order.index("pkg_b/service.py")
+
+
+def test_ruff_prepass_modernizes_and_shortens():
+    from code_migration_swarm.ast_analyzer import run_ruff_prepass
+
+    legacy = """from typing import Dict, List, Optional
+
+def check_flag(x: Optional[int], items: List[str]) -> Dict[str, bool]:
+    if x is not None:
+        flag = True
+    else:
+        flag = False
+    return {"ok": flag, "empty": len(items) == 0}
+"""
+    cleaned = run_ruff_prepass(legacy, "sample.py")
+    assert "int | None" in cleaned or "dict[str, bool]" in cleaned
+    assert len(cleaned.splitlines()) < len(legacy.splitlines())

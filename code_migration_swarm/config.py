@@ -25,4 +25,5 @@ class SwarmConfig:
     target_env: Optional[ManagedEnv] = None
     test_cmd: Optional[str] = None
     chunk_threshold_lines: int = 600
+    deterministic_first: bool = False
 

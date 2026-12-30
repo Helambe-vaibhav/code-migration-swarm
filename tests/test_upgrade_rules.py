@@ -13,6 +13,8 @@ from code_migration_swarm.upgrade_rules import (
     load_upgrade_profile,
     scan_source_with_profile,
     format_rules_for_prompt,
+    extract_rules_from_warnings,
+    generate_rules_from_changelog,
 )
 
 
@@ -95,4 +97,39 @@ def test_version_pin_bumping_for_retained_packages():
     assert "transformers>=4.50.0" in changes["updated_requirements"]
     assert "numpy==1.26.0" in changes["updated_requirements"]
     assert "Version Bumps" in format_dependency_report(changes)
+
+
+def test_extract_rules_from_warnings():
+    log = """
+DeprecationWarning: `parse_obj` is deprecated; use `model_validate` instead.
+ImportError: cannot import name 'AdamW' from 'transformers'
+ModuleNotFoundError: No module named 'distutils'
+"""
+    profile = extract_rules_from_warnings(log, package="mixed")
+    pairs = {(r.old, r.new) for r in profile.rules}
+    assert ("parse_obj", "model_validate") in pairs
+    assert ("transformers.AdamW", "<replace-per-release-notes>") in pairs
+    assert ("distutils", "<install-or-stdlib-alternative>") in pairs
+
+
+def test_generate_rules_from_changelog():
+    class FakeLLM:
+        def invoke(self, sys_prompt, user_prompt, temperature=0.0):
+            return """```json
+{
+  "name": "hf_450",
+  "description": "Upgrade transformers",
+  "target_versions": {"transformers": ">=4.50.0"},
+  "rules": [
+    {"id": "eval_kw", "kind": "renamed_keyword", "package": "transformers", "old": "evaluation_strategy", "new": "eval_strategy", "note": "Renamed"}
+  ]
+}
+```"""
+
+    profile = generate_rules_from_changelog("evaluation_strategy was renamed to eval_strategy", FakeLLM(), package="transformers", target_version=">=4.50.0", name="hf_450")
+    assert profile.name == "hf_450"
+    assert profile.target_versions == {"transformers": ">=4.50.0"}
+    assert len(profile.rules) == 1
+    assert profile.rules[0].old == "evaluation_strategy"
+    assert profile.rules[0].new == "eval_strategy"
 

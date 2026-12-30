@@ -6,6 +6,9 @@ Computes topological dependency ordering for safe module migration sequencing.
 """
 
 import ast
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 from typing import Dict, List, Set
 from graphlib import TopologicalSorter, CycleError
@@ -303,3 +306,41 @@ def is_pure_reexport_init(file_path: str, source_code: str) -> bool:
             continue
         return False
     return True
+
+
+def run_ruff_prepass(source_code: str, file_path: str = "module.py") -> str:
+    """
+    Deterministic zero-token pre-pass using `ruff check --select UP,FURB,SIM --fix`.
+    Automatically modernizes syntax and simplifies boilerplate before calling any LLM.
+    Returns original source unchanged if `ruff` is not installed.
+    """
+    ruff_bin = shutil.which("ruff")
+    if not ruff_bin:
+        candidate = Path(sys.executable).parent / "ruff"
+        ruff_bin = str(candidate) if candidate.exists() else None
+    if not ruff_bin:
+        return source_code
+
+    try:
+        proc = subprocess.run(
+            [
+                ruff_bin,
+                "check",
+                "--select", "UP,FURB,SIM,F401",
+                "--target-version", "py312",
+                "--fix",
+                "--exit-zero",
+                "--stdin-filename", file_path,
+                "-",
+            ],
+            input=source_code,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=15,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            return proc.stdout
+    except Exception:
+        pass
+    return source_code

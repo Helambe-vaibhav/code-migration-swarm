@@ -1,0 +1,154 @@
+{
+  "timestamp": "2026-12-30T10:25:08.624870",
+  "provider": "agy",
+  "model": null,
+  "max_retries": 2,
+  "results": [
+    {
+      "repo": "legacy_order_pricing",
+      "provider": "agy",
+      "model": null,
+      "final_status": "COMPLETED",
+      "migration_time_s": 169.19,
+      "expected_files": 3,
+      "files_migrated": 3,
+      "total_retries": 0,
+      "llm_synthesized_tests_passed": 164,
+      "diff_stats": {
+        "discounts.py": {
+          "added": 54,
+          "removed": 15
+        },
+        "schemas.py": {
+          "added": 56,
+          "removed": 18
+        },
+        "pricing_engine.py": {
+          "added": 66,
+          "removed": 30
+        }
+      },
+      "diffs": {
+        "discounts.py": "--- a/discounts.py (legacy)\n+++ b/discounts.py (modernized)\n@@ -1,30 +1,67 @@\n-# Legacy Discounts Module - Untyped with blocking lookup and bare except\n-import time\n+from __future__ import annotations\n \n-COUPONS = {\n+import asyncio\n+from typing import Final\n+\n+from pydantic import BaseModel, Field\n+\n+COUPONS: Final[dict[str, float]] = {\n     \"SAVE10\": 0.10,\n     \"SAVE20\": 0.20,\n     \"WELCOME5\": 0.05,\n }\n \n-TAX_RATES = {\n+TAX_RATES: Final[dict[str, float]] = {\n     \"US\": 0.08,\n     \"EU\": 0.20,\n     \"IN\": 0.18,\n }\n \n \n-def get_coupon_rate(coupon_code):\n-    time.sleep(0.01)\n+# --- Domain Exceptions ---\n+class DiscountError(Exception):\n+    \"\"\"Base exception for pricing and discount operations.\"\"\"\n+\n+\n+class InvalidCouponError(DiscountError):\n+    \"\"\"Raised when a coupon code is invalid or unrecognized.\"\"\"\n+\n+\n+class UnsupportedRegionError(DiscountError):\n+    \"\"\"Raised when a tax region code is not supported.\"\"\"\n+\n+\n+# --- Pydantic v2 Schemas ---\n+class CouponLookupRequest(BaseModel):\n+    coupon_code: str | None = Field(default=None)\n+\n+\n+class VolumeDiscountRequest(BaseModel):\n+    total_units: int = Field(ge=0)\n+\n+\n+class TaxRateRequest(BaseModel):\n+    region: str = Field(min_length=1)\n+\n+\n+class RateResponse(BaseModel):\n+    rate: float = Field(ge=0.0, le=1.0)\n+\n+\n+# --- Core Business Logic ---\n+async def get_coupon_rate(coupon_code: str | None) -> float:\n+    \"\"\"Return the discount rate for a coupon code, or 0.0 if missing/unknown.\"\"\"\n+    await asyncio.sleep(0.01)\n     if not coupon_code:\n         return 0.0\n     try:\n-        return COUPONS[coupon_code.upper()]\n-    except:\n+        return COUPONS.get(coupon_code.strip().upper(), 0.0)\n+    except AttributeError:\n         return 0.0\n \n \n-def get_volume_discount_rate(total_units):\n+def get_volume_discount_rate(total_units: int) -> float:\n+    \"\"\"Return the volume discount rate based on total unit count.\"\"\"\n     if total_units >= 50:\n         return 0.15\n     if total_units >= 20:\n@@ -34,10 +71,12 @@\n     return 0.0\n \n \n-def get_tax_rate(region):\n-    time.sleep(0.01)\n+async def get_tax_rate(region: str | None) -> float:\n+    \"\"\"Return the tax rate for a region code, or 0.0 if missing/unknown.\"\"\"\n+    await asyncio.sleep(0.01)\n+    if not region:\n+        return 0.0\n     try:\n-        return TAX_RATES[region.upper()]\n-    except:\n-        return 0.0\n-\n+        return TAX_RATES.get(region.strip().upper(), 0.0)\n+    except AttributeError:\n+        return 0.0",
+        "schemas.py": "--- a/schemas.py (legacy)\n+++ b/schemas.py (modernized)\n@@ -1,15 +1,36 @@\n-# Legacy Order Schemas - Untyped Python 3.6 style\n+\"\"\"Migrated Order Schemas - Python 3.12+ / Pydantic v2.\"\"\"\n \n-class LineItem:\n-    def __init__(self, item_id, unit_price, quantity):\n-        self.item_id = item_id\n-        self.unit_price = float(unit_price)\n-        self.quantity = int(quantity)\n+from typing import Any\n \n-    def subtotal(self):\n+from pydantic import BaseModel, Field\n+\n+\n+class LineItem(BaseModel):\n+    \"\"\"Represents a single purchasable line item within an order.\"\"\"\n+\n+    item_id: str\n+    unit_price: float = Field(ge=0)\n+    quantity: int = Field(ge=0)\n+\n+    def __init__(\n+        self,\n+        item_id: str,\n+        unit_price: float | int | str,\n+        quantity: int | str,\n+    ) -> None:\n+        \"\"\"Initialize a LineItem supporting both positional and keyword arguments.\"\"\"\n+        super().__init__(\n+            item_id=item_id,\n+            unit_price=unit_price,\n+            quantity=quantity,\n+        )\n+\n+    def subtotal(self) -> float:\n+        \"\"\"Return the line item subtotal rounded to two decimal places.\"\"\"\n         return round(self.unit_price * self.quantity, 2)\n \n-    def to_dict(self):\n+    def to_dict(self) -> dict[str, Any]:\n+        \"\"\"Serialize the line item including its computed subtotal.\"\"\"\n         return {\n             \"item_id\": self.item_id,\n             \"unit_price\": self.unit_price,\n@@ -18,16 +39,33 @@\n         }\n \n \n-class Order:\n-    def __init__(self, order_id, items, coupon_code=None, region=\"US\"):\n-        self.order_id = order_id\n-        self.items = items\n-        self.coupon_code = coupon_code\n-        self.region = region\n+class Order(BaseModel):\n+    \"\"\"Represents a customer order composed of one or more line items.\"\"\"\n \n-    def gross_subtotal(self):\n+    order_id: str\n+    items: list[LineItem]\n+    coupon_code: str | None = None\n+    region: str = \"US\"\n+\n+    def __init__(\n+        self,\n+        order_id: str,\n+        items: list[LineItem],\n+        coupon_code: str | None = None,\n+        region: str = \"US\",\n+    ) -> None:\n+        \"\"\"Initialize an Order supporting both positional and keyword arguments.\"\"\"\n+        super().__init__(\n+            order_id=order_id,\n+            items=items,\n+            coupon_code=coupon_code,\n+            region=region,\n+        )\n+\n+    def gross_subtotal(self) -> float:\n+        \"\"\"Return the sum of all item subtotals rounded to two decimal places.\"\"\"\n         return round(sum(item.subtotal() for item in self.items), 2)\n \n-    def total_units(self):\n-        return sum(item.quantity for item in self.items)\n-\n+    def total_units(self) -> int:\n+        \"\"\"Return the total unit count across all line items.\"\"\"\n+        return sum(item.quantity for item in self.items)",
+        "pricing_engine.py": "--- a/pricing_engine.py (legacy)\n+++ b/pricing_engine.py (modernized)\n@@ -1,47 +1,83 @@\n-# Legacy Pricing Engine - Synchronous orchestration\n-import time\n-from schemas import Order, LineItem\n+\"\"\"Async Pricing Engine - Python 3.12+ / FastAPI / Pydantic v2.\"\"\"\n+\n+import asyncio\n+\n+from pydantic import BaseModel, ConfigDict, Field\n+\n import discounts\n+from schemas import Order\n \n \n-def calculate_shipping(discounted_subtotal):\n-    if discounted_subtotal <= 0:\n-        return 0.0\n-    if discounted_subtotal >= 100.0:\n+class PricingError(Exception):\n+    \"\"\"Base exception for pricing engine failures.\"\"\"\n+\n+\n+class DiscountLookupError(PricingError):\n+    \"\"\"Raised when coupon, volume discount, or tax lookup fails.\"\"\"\n+\n+\n+class OrderTotal(BaseModel):\n+    \"\"\"Validated itemized order total payload.\"\"\"\n+\n+    model_config = ConfigDict(frozen=True)\n+\n+    order_id: str | int\n+    gross_subtotal: float = Field(ge=0.0)\n+    discount: float = Field(ge=0.0)\n+    shipping: float = Field(ge=0.0)\n+    tax: float = Field(ge=0.0)\n+    total: float = Field(ge=0.0)\n+\n+\n+def calculate_shipping(discounted_subtotal: float) -> float:\n+    \"\"\"Compute shipping cost from discounted subtotal (pure, sync).\"\"\"\n+    if discounted_subtotal <= 0.0 or discounted_subtotal >= 100.0:\n         return 0.0\n     return 9.99\n \n \n-def calculate_order_total(order):\n-    time.sleep(0.01)\n+async def calculate_order_total(order: Order) -> dict[str, str | int | float]:\n+    \"\"\"Calculate itemized order totals asynchronously.\n+\n+    Returns a dict matching the legacy contract (validated via OrderTotal).\n+    \"\"\"\n+    await asyncio.sleep(0.01)\n+\n     if not order.items:\n-        return {\n-            \"order_id\": order.order_id,\n-            \"gross_subtotal\": 0.0,\n-            \"discount\": 0.0,\n-            \"shipping\": 0.0,\n-            \"tax\": 0.0,\n-            \"total\": 0.0,\n-        }\n+        return OrderTotal(\n+            order_id=order.order_id,\n+            gross_subtotal=0.0,\n+            discount=0.0,\n+            shipping=0.0,\n+            tax=0.0,\n+            total=0.0,\n+        ).model_dump()\n \n     gross = order.gross_subtotal()\n-    coupon_rate = discounts.get_coupon_rate(order.coupon_code)\n-    volume_rate = discounts.get_volume_discount_rate(order.total_units())\n+\n+    try:\n+        volume_rate = discounts.get_volume_discount_rate(order.total_units())\n+        coupon_rate, tax_rate = await asyncio.gather(\n+            discounts.get_coupon_rate(order.coupon_code),\n+            discounts.get_tax_rate(order.region),\n+        )\n+    except Exception as exc:\n+        raise DiscountLookupError(\n+            f\"Failed to resolve rates for order {order.order_id}\"\n+        ) from exc\n+\n     combined_rate = min(coupon_rate + volume_rate, 0.30)\n-\n     discount_amount = round(gross * combined_rate, 2)\n     discounted_subtotal = round(gross - discount_amount, 2)\n     shipping = calculate_shipping(discounted_subtotal)\n-    tax_rate = discounts.get_tax_rate(order.region)\n     tax_amount = round(discounted_subtotal * tax_rate, 2)\n     total = round(discounted_subtotal + shipping + tax_amount, 2)\n \n-    return {\n-        \"order_id\": order.order_id,\n-        \"gross_subtotal\": gross,\n-        \"discount\": discount_amount,\n-        \"shipping\": shipping,\n-        \"tax\": tax_amount,\n-        \"total\": total,\n-    }\n-\n+    return OrderTotal(\n+        order_id=order.order_id,\n+        gross_subtotal=gross,\n+        discount=discount_amount,\n+        shipping=shipping,\n+        tax=tax_amount,\n+        total=total,\n+    ).model_dump()"
+      },
+      "legacy_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 98,
+        "functions": 11,
+        "type_hint_pct": 0.0,
+        "async_pct": 0.0,
+        "anti_patterns": 9,
+        "avg_complexity": 4.0
+      },
+      "migrated_ast": {
+        "files": 3,
+        "compile_ok": 3,
+        "compile_rate_pct": 100.0,
+        "loc": 177,
+        "functions": 11,
+        "type_hint_pct": 100.0,
+        "async_pct": 27.3,
+        "anti_patterns": 0,
+        "avg_complexity": 4.33
+      },
+      "legacy_char": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "pass_rate": 100.0,
+        "runtime_ms": 122.36,
+        "peak_ram_kb": 2.58,
+        "details": [
+          {
+            "case": "line_item",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "empty_order",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "coupon_and_unknown",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "small_order_shipping",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "discount_cap",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "free_shipping_threshold",
+            "status": "PASS",
+            "error": null
+          }
+        ],
+        "import_errors": []
+      },
+      "migrated_char": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "pass_rate": 100.0,
+        "runtime_ms": 99.4,
+        "peak_ram_kb": 12.34,
+        "details": [
+          {
+            "case": "line_item",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "empty_order",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "coupon_and_unknown",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "small_order_shipping",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "discount_cap",
+            "status": "PASS",
+            "error": null
+          },
+          {
+            "case": "free_shipping_threshold",
+            "status": "PASS",
+            "error": null
+          }
+        ],
+        "import_errors": []
+      },
+      "failure_diagnostics": null,
+      "deltas": {
+        "char_pass_rate_delta": 0.0,
+        "runtime_ms_delta": -22.96,
+        "peak_ram_kb_delta": 9.76,
+        "type_hint_pct_delta": 100.0,
+        "async_pct_delta": 27.3,
+        "antipatterns_delta": -9,
+        "complexity_delta": 0.33,
+        "loc_delta": 79
+      },
+      "verdict": "IMPROVED (equivalence preserved + quality up)"
+    }
+  ]
+}

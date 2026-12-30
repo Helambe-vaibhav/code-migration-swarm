@@ -1,0 +1,20 @@
+{
+  "repo": "https://github.com/pytest-dev/pluggy",
+  "original_branch": "main",
+  "original_sha": "015db95",
+  "new_branch": "migration/pluggy-hybrid-py312",
+  "new_commit_sha": "f1ff183",
+  "tag": "migrated-v1.0",
+  "swarm_status": "COMPLETED",
+  "files_migrated": 13,
+  "total_files": 13,
+  "elapsed_s": 26.49,
+  "deterministic_first_skipped_llm": 13,
+  "ruff_modified_files": 0,
+  "auto_rules_extracted": 0,
+  "legacy_metric": "METRIC rc=0 ms=1574.19 peak_kb=6878.92",
+  "legacy_summary": "229 passed in 1.29s",
+  "migrated_metric": "METRIC rc=0 ms=1341.57 peak_kb=6896.63",
+  "migrated_summary": "229 passed in 1.18s",
+  "git_diff_stat": "MIGRATION_SUMMARY.md | 58 ++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 58 insertions(+)"
+}

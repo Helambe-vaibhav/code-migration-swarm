@@ -22,6 +22,7 @@ Mandatory Guidelines:
    - Preserve exact RETURN TYPES! If a legacy function returns a `dict`, keep returning a `dict` (never replace a dict return with a non-subscriptable object).
    - If a legacy function returns an object with `.to_dict()`, keep `.to_dict()`.
    - Keep function-local (lazy) imports inside their original functions; do NOT hoist them to module top-level.
+   - Replace hand-rolled boilerplate with shorter stdlib or already-installed library equivalents when behavior is identical.
 4. Replace synchronous blocking operations (time.sleep, requests.get) with native async equivalents (asyncio.sleep, httpx.AsyncClient). Keep pure CPU/in-memory methods synchronous unless they perform I/O.
 5. ENVIRONMENT-AWARE IMPORTS (CRITICAL):
    - ONLY import Python standard library modules OR packages explicitly listed in the Installed Environment Packages section below.

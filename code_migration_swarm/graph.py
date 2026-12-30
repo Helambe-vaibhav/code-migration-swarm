@@ -20,7 +20,7 @@ from .agents import (
     TestSynthesizerAgent,
     TranspilerAgent,
 )
-from .ast_analyzer import CodeASTAnalyzer, extract_public_signatures, is_pure_reexport_init
+from .ast_analyzer import CodeASTAnalyzer, extract_public_signatures, is_pure_reexport_init, run_ruff_prepass
 from .checkpoint_store import MigrationCheckpointStore
 from .chunker import transpile_file_in_chunks
 from .config import SwarmConfig
@@ -57,6 +57,7 @@ class SwarmGraphBuilder:
         target_env: Optional[ManagedEnv] = None,
         test_cmd: Optional[str] = None,
         chunk_threshold_lines: int = 600,
+        deterministic_first: bool = False,
     ):
         self.llm = llm
         self.config = config or SwarmConfig(
@@ -71,6 +72,7 @@ class SwarmGraphBuilder:
             target_env=target_env,
             test_cmd=test_cmd,
             chunk_threshold_lines=chunk_threshold_lines,
+            deterministic_first=deterministic_first,
         )
         c = self.config
         target_py = str(c.target_env.python_bin) if c.target_env else None
@@ -160,16 +162,39 @@ class SwarmGraphBuilder:
         if is_pure_reexport_init(fp, src):
             return {"migrated_code": src, "status": "TRANSPILING", "logs": state.get("logs", [])}
 
+        # Deterministic zero-token pre-pass (ruff UP, FURB, SIM, F401) before calling LLM
+        ruffed = run_ruff_prepass(src, fp)
+        if ruffed != src:
+            delta = len(ruffed.splitlines()) - len(src.splitlines())
+            self._log(state, "transpiler_node", f"Ruff pre-pass (UP,FURB,SIM,F401) simplified '{fp}' ({delta:+d} lines, 0 LLM tokens)")
+            src = ruffed
+
+        findings = scan_source_with_profile(src, self.config.upgrade_profile) if self.config.upgrade_profile else []
+        rules_context = format_rules_for_prompt(self.config.upgrade_profile, findings) if self.config.upgrade_profile else ""
+
+        # Hybrid deterministic-first gate: if ruff-modernized code has zero upgrade-rule hits
+        # and passes the sandbox check in target_env, skip the LLM call completely (0 tokens!).
+        if self.config.deterministic_first and not findings:
+            dep_files = self._collect_sandbox_deps(state, fp)
+            gate_res = self.sandbox.evaluate_code_and_tests(
+                ruffed, fp, self._module_smoke_test(fp), dep_files
+            )
+            if gate_res.success:
+                self._log(state, "transpiler_node", f"Deterministic-first PASSED for '{fp}' (0 LLM tokens used!)")
+                return {"migrated_code": ruffed, "status": "TRANSPILING", "logs": state.get("logs", [])}
+            self._log(
+                state, "transpiler_node",
+                f"Deterministic-first gate FAILED for '{fp}' — escalating to LLM ({gate_res.error_summary or 'check failed'})",
+                "WARNING",
+            )
+            plan = f"{plan}\n\nDeterministic target-env failure to fix:\n{gate_res.error_summary or gate_res.stderr}"
+
         direct_deps = set((state.get("dependency_graph") or {}).get(fp, []))
         done_by_path = {c["file_path"]: c for c in state.get("completed_files", [])}
         dep_context = "\n\n".join(
             f"### {d} (signatures)\n```python\n{extract_public_signatures(done_by_path[d]['migrated_code'])}\n```"
             for d in sorted(direct_deps) if d in done_by_path
         )
-        rules_context = ""
-        if self.config.upgrade_profile:
-            findings = scan_source_with_profile(src, self.config.upgrade_profile)
-            rules_context = format_rules_for_prompt(self.config.upgrade_profile, findings)
 
         relevant_pkgs = self._relevant_installed_packages(src)
         if len(src.splitlines()) > self.config.chunk_threshold_lines:
@@ -192,16 +217,20 @@ class SwarmGraphBuilder:
         self._log(state, "test_synthesizer_node", f"Synthesizing pytest test suite for '{fp}'")
         return {"synthesized_tests": self.test_synthesizer.synthesize_tests(fp, legacy, modern), "status": "SYNTHESIZING_TESTS", "logs": state.get("logs", [])}
 
-    def sandbox_execution_node(self, state: MigrationState) -> Dict[str, Any]:
-        fp = state["current_file"]
+    def _collect_sandbox_deps(self, state: MigrationState, current_fp: str) -> Dict[str, str]:
         dep_files: Dict[str, str] = {}
         project_path = state.get("project_path", "")
         if project_path:
             for rel_file in state.get("files_to_migrate", []):
-                if rel_file != fp and (Path(project_path) / rel_file).exists():
+                if rel_file != current_fp and (Path(project_path) / rel_file).exists():
                     dep_files[rel_file] = (Path(project_path) / rel_file).read_text(encoding="utf-8")
         for comp in state.get("completed_files", []):
             dep_files[comp["file_path"]] = comp["migrated_code"]
+        return dep_files
+
+    def sandbox_execution_node(self, state: MigrationState) -> Dict[str, Any]:
+        fp = state["current_file"]
+        dep_files = self._collect_sandbox_deps(state, fp)
 
         self._log(state, "sandbox_execution_node", f"Executing sandbox checks for '{fp}'")
         res = self.sandbox.evaluate_code_and_tests(state.get("migrated_code") or "", fp, state.get("synthesized_tests") or "", dep_files)

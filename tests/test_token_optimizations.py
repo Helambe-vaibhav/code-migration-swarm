@@ -92,3 +92,45 @@ def test_skip_architect_and_use_repo_tests_reduce_llm_calls(tmp_path: Path):
     # Only transpiler (1) + reviewer (1) = 2 calls instead of 4!
     assert len(llm.calls) == 2
 
+
+def test_deterministic_first_skips_llm_when_clean(tmp_path: Path):
+    (tmp_path / "clean.py").write_text("from typing import Optional\ndef double(x: Optional[int]) -> int:\n    return (x or 0) * 2\n")
+    llm = CountingMockLLM()
+    builder = SwarmGraphBuilder(
+        llm=llm,
+        skip_architect=True,
+        use_repo_tests=True,
+        deterministic_first=True,
+    )
+    wf = builder.build(with_checkpointer=False)
+    final_state = wf.invoke({
+        "project_path": str(tmp_path),
+        "target_stack": "python_39_to_312",
+        "dependency_graph": {},
+        "files_to_migrate": [],
+        "current_file_idx": 0,
+        "current_file": "",
+        "source_code": "",
+        "ast_analysis": None,
+        "migration_plan": None,
+        "migrated_code": None,
+        "synthesized_tests": None,
+        "sandbox_results": None,
+        "retry_count": 0,
+        "max_retries": 1,
+        "self_healing_feedback": None,
+        "human_approval_required": False,
+        "human_approved": False,
+        "human_comments": None,
+        "completed_files": [],
+        "pr_summary": None,
+        "dependency_changes": None,
+        "status": "INITIALIZED",
+        "logs": [],
+    })
+    assert final_state["status"] == "COMPLETED"
+    # 0 transpiler calls! Only reviewer PR summary (1 call)
+    assert len(llm.calls) == 1
+    assert "int | None" in final_state["completed_files"][0]["migrated_code"]
+    assert any("Deterministic-first PASSED" in l["message"] for l in final_state["logs"])
+
